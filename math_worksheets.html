@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أوراق عمل رياضيات - الصف التاسع</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            direction: rtl;
+            line-height: 1.4;
+            color: #333;
+            font-size: 13px;
+        }
+        .page {
+            page-break-after: always;
+            width: 190mm;
+            height: 277mm;
+            margin: 0 auto;
+            padding: 8mm;
+            border: 1px solid #ddd;
+            overflow: hidden;
+            position: relative;
+        }
+        .page:last-child { page-break-after: auto; }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        h2 { color: #2980b9; font-size: 14px; margin: 10px 0 5px 0; }
+        .exercise {
+            margin: 4px 0;
+            padding: 5px 10px;
+            background: #f9f9f9;
+            border-right: 3px solid #3498db;
+            border-radius: 3px;
+        }
+        .exercise-number {
+            font-weight: bold;
+            color: #e74c3c;
+            margin-left: 5px;
+        }
+        .answer-space {
+            height: 30px;
+            border: 1px dashed #ccc;
+            margin: 4px 0;
+            border-radius: 3px;
+        }
+        .hint {
+            color: #7f8c8d;
+            font-size: 12px;
+            font-style: italic;
+            margin: 3px 0;
+        }
+        .formula-box {
+            background: #eaf2f8;
+            border: 2px solid #3498db;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 16px;
+            margin: 8px 0;
+            direction: ltr;
+        }
+        .formula-box span { font-size: 13px; }
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .two-columns .exercise {
+            flex: 1;
+            min-width: 45%;
+        }
+        table {
+            border-collapse: collapse;
+            margin: 5px auto;
+            font-size: 13px;
+        }
+        table td, table th {
+            border: 1px solid #333;
+            padding: 4px 12px;
+            text-align: center;
+        }
+        table th { background: #eaf2f8; }
+        @media print {
+            body { margin: 0; padding: 0; }
+            .page {
+                border: none;
+                margin: 0;
+                padding: 5mm;
+                width: 100%;
+                height: auto;
+                page-break-after: always;
+            }
+            @page { margin: 8mm; size: A4; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== الصفحة 1: جمع وطرح الكسور ===== -->
+<div class="page">
+    <h1>ورقة عمل (1): جمع وطرح الكسور</h1>
+    <h2>القسم الأول: جمع كسور بمقامات متساوية</h2>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">1)</span> <span style="direction:ltr;display:inline-block;">1/3 + 1/3 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">2)</span> <span style="direction:ltr;display:inline-block;">2/5 + 1/5 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">3)</span> <span style="direction:ltr;display:inline-block;">3/8 + 2/8 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">4)</span> <span style="direction:ltr;display:inline-block;">4/9 + 2/9 = ___</span></div>
+    </div>
+    <h2>القسم الثاني: جمع كسور بمقامات مختلفة</h2>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">5)</span> <span style="direction:ltr;display:inline-block;">1/2 + 1/3 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">6)</span> <span style="direction:ltr;display:inline-block;">2/3 + 1/4 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">7)</span> <span style="direction:ltr;display:inline-block;">3/5 + 1/2 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">8)</span> <span style="direction:ltr;display:inline-block;">1/6 + 2/5 = ___</span></div>
+    </div>
+    <h2>القسم الثالث: طرح الكسور</h2>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">9)</span> <span style="direction:ltr;display:inline-block;">3/4 − 1/4 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">10)</span> <span style="direction:ltr;display:inline-block;">5/6 − 1/3 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">11)</span> <span style="direction:ltr;display:inline-block;">7/8 − 1/2 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">12)</span> <span style="direction:ltr;display:inline-block;">4/5 − 2/3 = ___</span></div>
+    </div>
+    <h2>القسم الرابع: تمارين مركبة</h2>
+    <div class="exercise"><span class="exercise-number">13)</span> <span style="direction:ltr;display:inline-block;">1/2 + 1/3 − 1/6 = ___</span></div>
+    <div class="exercise"><span class="exercise-number">14)</span> <span style="direction:ltr;display:inline-block;">3/4 + 1/2 − 2/3 = ___</span></div>
+    <div class="exercise"><span class="exercise-number">15)</span> <span style="direction:ltr;display:inline-block;">5/6 − 1/4 + 1/3 = ___</span></div>
+</div>
+
+<!-- ===== الصفحة 2: ضرب وقسمة الكسور ===== -->
+<div class="page">
+    <h1>ورقة عمل (2): ضرب وقسمة الكسور</h1>
+    <h2>القسم الأول: ضرب الكسور</h2>
+    <div class="hint">القاعدة: نضرب البسط × البسط والمقام × المقام</div>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">1)</span> <span style="direction:ltr;display:inline-block;">1/2 × 1/3 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">2)</span> <span style="direction:ltr;display:inline-block;">2/3 × 3/4 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">3)</span> <span style="direction:ltr;display:inline-block;">4/5 × 2/7 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">4)</span> <span style="direction:ltr;display:inline-block;">3/8 × 4/9 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">5)</span> <span style="direction:ltr;display:inline-block;">5/6 × 2/5 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">6)</span> <span style="direction:ltr;display:inline-block;">7/10 × 5/3 = ___</span></div>
+    </div>
+    <h2>القسم الثاني: ضرب عدد صحيح بكسر</h2>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">7)</span> <span style="direction:ltr;display:inline-block;">3 × 2/5 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">8)</span> <span style="direction:ltr;display:inline-block;">4 × 3/8 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">9)</span> <span style="direction:ltr;display:inline-block;">5 × 1/4 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">10)</span> <span style="direction:ltr;display:inline-block;">6 × 2/9 = ___</span></div>
+    </div>
+    <h2>القسم الثالث: قسمة الكسور</h2>
+    <div class="hint">القاعدة: نقلب الكسر الثاني ونضرب</div>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">11)</span> <span style="direction:ltr;display:inline-block;">1/2 ÷ 1/4 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">12)</span> <span style="direction:ltr;display:inline-block;">3/4 ÷ 1/2 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">13)</span> <span style="direction:ltr;display:inline-block;">2/3 ÷ 4/5 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">14)</span> <span style="direction:ltr;display:inline-block;">5/6 ÷ 2/3 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">15)</span> <span style="direction:ltr;display:inline-block;">7/8 ÷ 3/4 = ___</span></div>
+        <div class="exercise"><span class="exercise-number">16)</span> <span style="direction:ltr;display:inline-block;">4/9 ÷ 2/3 = ___</span></div>
+    </div>
+    <h2>القسم الرابع: تمارين مركبة</h2>
+    <div class="exercise"><span class="exercise-number">17)</span> <span style="direction:ltr;display:inline-block;">(2/3 × 3/4) ÷ 1/2 = ___</span></div>
+    <div class="exercise"><span class="exercise-number">18)</span> <span style="direction:ltr;display:inline-block;">(1/2 ÷ 1/3) × 2/5 = ___</span></div>
+</div>
+
+<!-- ===== الصفحة 3: جهاز المحاور ===== -->
+<div class="page">
+    <h1>ورقة عمل (3): جهاز المحاور - تمثيل النقاط</h1>
+    <h2>القسم الأول: ارسم النقاط التالية على جهاز المحاور</h2>
+    <div class="exercise">
+        <span class="exercise-number">1)</span>
+        <span style="direction:ltr;display:inline-block;">A(2,3) &nbsp; B(-1,4) &nbsp; C(3,-2) &nbsp; D(-3,-1) &nbsp; E(0,2) &nbsp; F(4,0)</span>
+    </div>
+    <div style="text-align:center;margin:8px 0;">
+        <svg width="220" height="220" style="border:1px solid #ccc;">
+            <defs><pattern id="g1" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e0e0e0" stroke-width="0.5"/></pattern></defs>
+            <rect width="220" height="220" fill="url(#g1)"/>
+            <line x1="110" y1="0" x2="110" y2="220" stroke="#333" stroke-width="1.5"/>
+            <line x1="0" y1="110" x2="220" y2="110" stroke="#333" stroke-width="1.5"/>
+            <text x="115" y="12" font-size="10">y</text><text x="208" y="107" font-size="10">x</text>
+            <text x="113" y="122" font-size="8">0</text>
+            <line x1="130" y1="108" x2="130" y2="112" stroke="#333"/><text x="127" y="122" font-size="8">1</text>
+            <line x1="150" y1="108" x2="150" y2="112" stroke="#333"/><text x="147" y="122" font-size="8">2</text>
+            <line x1="170" y1="108" x2="170" y2="112" stroke="#333"/><text x="167" y="122" font-size="8">3</text>
+            <line x1="190" y1="108" x2="190" y2="112" stroke="#333"/><text x="187" y="122" font-size="8">4</text>
+            <line x1="90" y1="108" x2="90" y2="112" stroke="#333"/><text x="84" y="122" font-size="8">-1</text>
+            <line x1="70" y1="108" x2="70" y2="112" stroke="#333"/><text x="64" y="122" font-size="8">-2</text>
+            <line x1="50" y1="108" x2="50" y2="112" stroke="#333"/><text x="44" y="122" font-size="8">-3</text>
+            <line x1="30" y1="108" x2="30" y2="112" stroke="#333"/><text x="24" y="122" font-size="8">-4</text>
+            <line x1="108" y1="90" x2="112" y2="90" stroke="#333"/><text x="96" y="93" font-size="8">1</text>
+            <line x1="108" y1="70" x2="112" y2="70" stroke="#333"/><text x="96" y="73" font-size="8">2</text>
+            <line x1="108" y1="50" x2="112" y2="50" stroke="#333"/><text x="96" y="53" font-size="8">3</text>
+            <line x1="108" y1="30" x2="112" y2="30" stroke="#333"/><text x="96" y="33" font-size="8">4</text>
+            <line x1="108" y1="130" x2="112" y2="130" stroke="#333"/><text x="93" y="133" font-size="8">-1</text>
+            <line x1="108" y1="150" x2="112" y2="150" stroke="#333"/><text x="93" y="153" font-size="8">-2</text>
+            <line x1="108" y1="170" x2="112" y2="170" stroke="#333"/><text x="93" y="173" font-size="8">-3</text>
+            <line x1="108" y1="190" x2="112" y2="190" stroke="#333"/><text x="93" y="193" font-size="8">-4</text>
+        </svg>
+    </div>
+    <h2>القسم الثاني: اكتب إحداثيات النقاط من الرسم</h2>
+    <div class="exercise">
+        <span class="exercise-number">2)</span> حدد إحداثيات كل نقطة:
+    </div>
+    <div style="text-align:center;margin:8px 0;">
+        <svg width="220" height="220" style="border:1px solid #ccc;">
+            <rect width="220" height="220" fill="url(#g1)"/>
+            <line x1="110" y1="0" x2="110" y2="220" stroke="#333" stroke-width="1.5"/>
+            <line x1="0" y1="110" x2="220" y2="110" stroke="#333" stroke-width="1.5"/>
+            <circle cx="150" cy="50" r="4" fill="#e74c3c"/><text x="155" y="48" font-size="10" fill="#e74c3c">A</text>
+            <circle cx="70" cy="30" r="4" fill="#27ae60"/><text x="75" y="28" font-size="10" fill="#27ae60">B</text>
+            <circle cx="170" cy="150" r="4" fill="#8e44ad"/><text x="175" y="148" font-size="10" fill="#8e44ad">C</text>
+            <circle cx="50" cy="150" r="4" fill="#f39c12"/><text x="55" y="148" font-size="10" fill="#f39c12">D</text>
+            <circle cx="110" cy="50" r="4" fill="#2980b9"/><text x="115" y="48" font-size="10" fill="#2980b9">E</text>
+        </svg>
+    </div>
+    <div class="exercise">A( ___ , ___ ) &nbsp; B( ___ , ___ ) &nbsp; C( ___ , ___ ) &nbsp; D( ___ , ___ ) &nbsp; E( ___ , ___ )</div>
+    <h2>القسم الثالث: في أي ربع تقع كل نقطة؟</h2>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">3)</span> (3, 5) → الربع ___</div>
+        <div class="exercise"><span class="exercise-number">4)</span> (-2, 4) → الربع ___</div>
+        <div class="exercise"><span class="exercise-number">5)</span> (-1, -3) → الربع ___</div>
+        <div class="exercise"><span class="exercise-number">6)</span> (4, -2) → الربع ___</div>
+        <div class="exercise"><span class="exercise-number">7)</span> (0, 5) → على محور ___</div>
+        <div class="exercise"><span class="exercise-number">8)</span> (-3, 0) → على محور ___</div>
+    </div>
+</div>
+
+<!-- ===== الصفحة 4: معادلة الخط المستقيم ===== -->
+<div class="page">
+    <h1>ورقة عمل (4): معادلة الخط المستقيم y = mx + b</h1>
+    <div class="formula-box">y = mx + b<br><span>m = الميل &nbsp;&nbsp; b = نقطة تقاطع محور y</span></div>
+    <h2>القسم الأول: حدد الميل ونقطة التقاطع</h2>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">1)</span> <span style="direction:ltr;display:inline-block;">y = 2x + 3</span><br>m = ___ , b = ___</div>
+        <div class="exercise"><span class="exercise-number">2)</span> <span style="direction:ltr;display:inline-block;">y = -x + 5</span><br>m = ___ , b = ___</div>
+        <div class="exercise"><span class="exercise-number">3)</span> <span style="direction:ltr;display:inline-block;">y = 3x − 1</span><br>m = ___ , b = ___</div>
+        <div class="exercise"><span class="exercise-number">4)</span> <span style="direction:ltr;display:inline-block;">y = -2x + 4</span><br>m = ___ , b = ___</div>
+        <div class="exercise"><span class="exercise-number">5)</span> <span style="direction:ltr;display:inline-block;">y = (1/2)x − 2</span><br>m = ___ , b = ___</div>
+        <div class="exercise"><span class="exercise-number">6)</span> <span style="direction:ltr;display:inline-block;">y = 4</span><br>m = ___ , b = ___</div>
+    </div>
+    <h2>القسم الثاني: أكمل الجدول وارسم الخط</h2>
+    <div class="exercise">
+        <span class="exercise-number">7)</span> <span style="direction:ltr;display:inline-block;">y = 2x + 1</span>
+        <table><tr><th style="direction:ltr;">x</th><td>-2</td><td>-1</td><td>0</td><td>1</td><td>2</td></tr><tr><th style="direction:ltr;">y</th><td></td><td></td><td></td><td></td><td></td></tr></table>
+    </div>
+    <div style="text-align:center;margin:5px 0;">
+        <svg width="180" height="180" style="border:1px solid #ccc;">
+            <defs><pattern id="g3" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M 18 0 L 0 0 0 18" fill="none" stroke="#e0e0e0" stroke-width="0.5"/></pattern></defs>
+            <rect width="180" height="180" fill="url(#g3)"/>
+            <line x1="90" y1="0" x2="90" y2="180" stroke="#333" stroke-width="1.5"/>
+            <line x1="0" y1="90" x2="180" y2="90" stroke="#333" stroke-width="1.5"/>
+            <text x="93" y="10" font-size="9">y</text><text x="170" y="87" font-size="9">x</text>
+        </svg>
+    </div>
+    <div class="exercise">
+        <span class="exercise-number">8)</span> <span style="direction:ltr;display:inline-block;">y = -x + 3</span>
+        <table><tr><th style="direction:ltr;">x</th><td>-1</td><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th style="direction:ltr;">y</th><td></td><td></td><td></td><td></td><td></td></tr></table>
+    </div>
+    <div style="text-align:center;margin:5px 0;">
+        <svg width="180" height="180" style="border:1px solid #ccc;">
+            <rect width="180" height="180" fill="url(#g3)"/>
+            <line x1="90" y1="0" x2="90" y2="180" stroke="#333" stroke-width="1.5"/>
+            <line x1="0" y1="90" x2="180" y2="90" stroke="#333" stroke-width="1.5"/>
+            <text x="93" y="10" font-size="9">y</text><text x="170" y="87" font-size="9">x</text>
+        </svg>
+    </div>
+    <h2>القسم الثالث: اكتب معادلة الخط</h2>
+    <div class="exercise"><span class="exercise-number">9)</span> ميله 3 ويقطع محور y في (0,-2): &nbsp; y = ___</div>
+    <div class="exercise"><span class="exercise-number">10)</span> ميله -1 ويقطع محور y في (0,4): &nbsp; y = ___</div>
+</div>
+
+<!-- ===== الصفحة 5: رسم خطوط - تمارين إضافية ===== -->
+<div class="page">
+    <h1>ورقة عمل (5): رسم خطوط مستقيمة - تابع</h1>
+    <h2>القسم الأول: أكمل الجدول وارسم</h2>
+    <div class="exercise">
+        <span class="exercise-number">1)</span> <span style="direction:ltr;display:inline-block;">y = (1/2)x + 2</span>
+        <table><tr><th style="direction:ltr;">x</th><td>-4</td><td>-2</td><td>0</td><td>2</td><td>4</td></tr><tr><th style="direction:ltr;">y</th><td></td><td></td><td></td><td></td><td></td></tr></table>
+    </div>
+    <div style="text-align:center;margin:5px 0;">
+        <svg width="180" height="180" style="border:1px solid #ccc;">
+            <defs><pattern id="g4" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M 18 0 L 0 0 0 18" fill="none" stroke="#e0e0e0" stroke-width="0.5"/></pattern></defs>
+            <rect width="180" height="180" fill="url(#g4)"/>
+            <line x1="90" y1="0" x2="90" y2="180" stroke="#333" stroke-width="1.5"/>
+            <line x1="0" y1="90" x2="180" y2="90" stroke="#333" stroke-width="1.5"/>
+            <text x="93" y="10" font-size="9">y</text><text x="170" y="87" font-size="9">x</text>
+        </svg>
+    </div>
+    <div class="exercise">
+        <span class="exercise-number">2)</span> <span style="direction:ltr;display:inline-block;">y = -2x − 1</span>
+        <table><tr><th style="direction:ltr;">x</th><td>-2</td><td>-1</td><td>0</td><td>1</td><td>2</td></tr><tr><th style="direction:ltr;">y</th><td></td><td></td><td></td><td></td><td></td></tr></table>
+    </div>
+    <div style="text-align:center;margin:5px 0;">
+        <svg width="180" height="180" style="border:1px solid #ccc;">
+            <rect width="180" height="180" fill="url(#g4)"/>
+            <line x1="90" y1="0" x2="90" y2="180" stroke="#333" stroke-width="1.5"/>
+            <line x1="0" y1="90" x2="180" y2="90" stroke="#333" stroke-width="1.5"/>
+            <text x="93" y="10" font-size="9">y</text><text x="170" y="87" font-size="9">x</text>
+        </svg>
+    </div>
+    <h2>القسم الثاني: اكتب معادلة الخط المستقيم</h2>
+    <div class="exercise"><span class="exercise-number">3)</span> ميله 3 ويقطع محور y في (0,-2). &nbsp; y = ___________</div>
+    <div class="exercise"><span class="exercise-number">4)</span> ميله -1 ويقطع محور y في (0,4). &nbsp; y = ___________</div>
+    <div class="exercise"><span class="exercise-number">5)</span> ميله 1/2 ويمر بنقطة الأصل. &nbsp; y = ___________</div>
+    <div class="exercise"><span class="exercise-number">6)</span> خط أفقي يمر بالنقطة (0,5). &nbsp; y = ___________</div>
+    <h2>القسم الثالث: ارسم الخطوط الثلاثة على نفس جهاز المحاور</h2>
+    <div class="exercise">
+        <span style="direction:ltr;display:inline-block;">y = x + 1 &nbsp;&nbsp; y = 2x + 1 &nbsp;&nbsp; y = -x + 1</span>
+    </div>
+    <div style="text-align:center;margin:5px 0;">
+        <svg width="200" height="200" style="border:1px solid #ccc;">
+            <rect width="200" height="200" fill="url(#g4)"/>
+            <line x1="100" y1="0" x2="100" y2="200" stroke="#333" stroke-width="1.5"/>
+            <line x1="0" y1="100" x2="200" y2="100" stroke="#333" stroke-width="1.5"/>
+            <text x="103" y="10" font-size="9">y</text><text x="190" y="97" font-size="9">x</text>
+        </svg>
+    </div>
+    <div class="exercise">ماذا تلاحظ بالنسبة لنقطة التقاطع مع محور y؟ _______________</div>
+</div>
+
+<!-- ===== الصفحة 6: الميل - المعنى والأنواع ===== -->
+<div class="page">
+    <h1>ورقة عمل (6): الميل - معناه وأنواعه</h1>
+    <div class="formula-box">
+        الميل الموجب ↗ : الخط يصعد من اليسار لليمين<br>
+        الميل السالب ↘ : الخط ينزل من اليسار لليمين<br>
+        الميل = صفر → : الخط أفقي
+    </div>
+    <h2>القسم الأول: حدد نوع الميل (موجب / سالب / صفر)</h2>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">1)</span> <span style="direction:ltr;display:inline-block;">y = 3x + 1</span> → ___</div>
+        <div class="exercise"><span class="exercise-number">2)</span> <span style="direction:ltr;display:inline-block;">y = -2x + 5</span> → ___</div>
+        <div class="exercise"><span class="exercise-number">3)</span> <span style="direction:ltr;display:inline-block;">y = 7</span> → ___</div>
+        <div class="exercise"><span class="exercise-number">4)</span> <span style="direction:ltr;display:inline-block;">y = (1/3)x − 4</span> → ___</div>
+        <div class="exercise"><span class="exercise-number">5)</span> <span style="direction:ltr;display:inline-block;">y = -5x</span> → ___</div>
+        <div class="exercise"><span class="exercise-number">6)</span> <span style="direction:ltr;display:inline-block;">y = -3</span> → ___</div>
+    </div>
+    <h2>القسم الثاني: انظر إلى الرسم وحدد نوع الميل</h2>
+    <div style="display:flex;justify-content:center;gap:15px;margin:8px 0;">
+        <div style="text-align:center;">
+            <svg width="100" height="100" style="border:1px solid #ccc;">
+                <line x1="50" y1="0" x2="50" y2="100" stroke="#333" stroke-width="1"/>
+                <line x1="0" y1="50" x2="100" y2="50" stroke="#333" stroke-width="1"/>
+                <line x1="15" y1="75" x2="85" y2="25" stroke="#e74c3c" stroke-width="2"/>
+            </svg><br><b>A</b>: ___
+        </div>
+        <div style="text-align:center;">
+            <svg width="100" height="100" style="border:1px solid #ccc;">
+                <line x1="50" y1="0" x2="50" y2="100" stroke="#333" stroke-width="1"/>
+                <line x1="0" y1="50" x2="100" y2="50" stroke="#333" stroke-width="1"/>
+                <line x1="15" y1="25" x2="85" y2="75" stroke="#27ae60" stroke-width="2"/>
+            </svg><br><b>B</b>: ___
+        </div>
+        <div style="text-align:center;">
+            <svg width="100" height="100" style="border:1px solid #ccc;">
+                <line x1="50" y1="0" x2="50" y2="100" stroke="#333" stroke-width="1"/>
+                <line x1="0" y1="50" x2="100" y2="50" stroke="#333" stroke-width="1"/>
+                <line x1="10" y1="35" x2="90" y2="35" stroke="#8e44ad" stroke-width="2"/>
+            </svg><br><b>C</b>: ___
+        </div>
+    </div>
+    <h2>القسم الثالث: ما معنى الميل في الحياة اليومية؟</h2>
+    <div class="exercise">
+        <span class="exercise-number">7)</span>
+        سيارة تسير بسرعة ثابتة: <span style="direction:ltr;display:inline-block;">y = 60x</span> (y=مسافة بكم، x=زمن بساعات)<br>
+        ما معنى الميل 60؟ _______________________________________________
+    </div>
+    <div class="exercise">
+        <span class="exercise-number">8)</span>
+        خزان ماء: <span style="direction:ltr;display:inline-block;">y = -5x + 100</span> (y=لترات، x=دقائق)<br>
+        ما معنى -5؟ _______________ ما معنى 100؟ _______________
+    </div>
+    <h2>القسم الرابع: رتّب من الأكثر انحداراً إلى الأقل</h2>
+    <div class="exercise">
+        <span class="exercise-number">9)</span>
+        <span style="direction:ltr;display:inline-block;">y = 5x+1 &nbsp; y = x+3 &nbsp; y = 3x−2 &nbsp; y = (1/2)x+4</span><br>
+        الترتيب: _______________________________________________
+    </div>
+    <h2>القسم الخامس: تمارين إضافية</h2>
+    <div class="exercise">
+        <span class="exercise-number">10)</span> خطان: <span style="direction:ltr;display:inline-block;">y = 2x + 1</span> و <span style="direction:ltr;display:inline-block;">y = 2x − 3</span><br>
+        ما العلاقة بينهما؟ (تلميح: قارن الميل) _______________
+    </div>
+    <div class="exercise">
+        <span class="exercise-number">11)</span> خطان: <span style="direction:ltr;display:inline-block;">y = 3x + 2</span> و <span style="direction:ltr;display:inline-block;">y = -3x + 2</span><br>
+        ما الفرق بينهما؟ _______________
+    </div>
+</div>
+
+<!-- ===== الصفحة 7: هل النقطة على الخط؟ ===== -->
+<div class="page">
+    <h1>ورقة عمل (7): هل النقطة تقع على الخط؟</h1>
+    <div class="formula-box">لفحص هل نقطة (a, b) على الخط y = mx + b:<br><span>نعوّض x = a ونفحص هل النتيجة = b</span></div>
+    <h2>القسم الأول: افحص هل النقطة تقع على الخط</h2>
+    <div class="exercise"><span class="exercise-number">1)</span> (2, 7) على الخط <span style="direction:ltr;display:inline-block;">y = 3x + 1</span> ؟<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">2)</span> (1, 5) على الخط <span style="direction:ltr;display:inline-block;">y = 2x + 3</span> ؟<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">3)</span> (-1, 4) على الخط <span style="direction:ltr;display:inline-block;">y = -2x + 3</span> ؟<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">4)</span> (3, 2) على الخط <span style="direction:ltr;display:inline-block;">y = x − 1</span> ؟<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">5)</span> (4, 0) على الخط <span style="direction:ltr;display:inline-block;">y = -x + 4</span> ؟<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">6)</span> (0, -3) على الخط <span style="direction:ltr;display:inline-block;">y = 2x − 3</span> ؟<div class="answer-space"></div></div>
+    <h2>القسم الثاني: جد قيمة المجهول</h2>
+    <div class="exercise"><span class="exercise-number">7)</span> (2, k) على <span style="direction:ltr;display:inline-block;">y = 4x − 3</span>. &nbsp; k = ___<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">8)</span> (a, 7) على <span style="direction:ltr;display:inline-block;">y = 2x + 1</span>. &nbsp; a = ___<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">9)</span> (-1, m) على <span style="direction:ltr;display:inline-block;">y = -3x + 2</span>. &nbsp; m = ___<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">10)</span> (t, 0) على <span style="direction:ltr;display:inline-block;">y = 2x − 6</span>. &nbsp; t = ___<div class="answer-space"></div></div>
+    <h2>القسم الثالث: أيّ من النقاط تقع على الخط؟</h2>
+    <div class="exercise">
+        <span class="exercise-number">11)</span> الخط: <span style="direction:ltr;display:inline-block;">y = 2x − 1</span><br>
+        النقاط: <span style="direction:ltr;display:inline-block;">(0,-1) &nbsp; (1,2) &nbsp; (2,3) &nbsp; (3,5) &nbsp; (-1,-3)</span><br>
+        الجواب: _______________
+    </div>
+</div>
+
+<!-- ===== الصفحة 8: حساب الميل بمعرفة نقطتين ===== -->
+<div class="page">
+    <h1>ورقة عمل (8): حساب الميل بمعرفة نقطتين</h1>
+    <div class="formula-box"><span style="font-size:18px;">m = (y₂ − y₁) / (x₂ − x₁)</span></div>
+    <h2>القسم الأول: احسب ميل الخط المار بالنقطتين</h2>
+    <div class="two-columns">
+        <div class="exercise"><span class="exercise-number">1)</span> <span style="direction:ltr;display:inline-block;">A(1,2) , B(3,6)</span><div class="answer-space"></div></div>
+        <div class="exercise"><span class="exercise-number">2)</span> <span style="direction:ltr;display:inline-block;">A(0,1) , B(4,9)</span><div class="answer-space"></div></div>
+        <div class="exercise"><span class="exercise-number">3)</span> <span style="direction:ltr;display:inline-block;">A(2,5) , B(4,1)</span><div class="answer-space"></div></div>
+        <div class="exercise"><span class="exercise-number">4)</span> <span style="direction:ltr;display:inline-block;">A(-1,3) , B(2,-3)</span><div class="answer-space"></div></div>
+        <div class="exercise"><span class="exercise-number">5)</span> <span style="direction:ltr;display:inline-block;">A(1,4) , B(5,4)</span><div class="answer-space"></div></div>
+        <div class="exercise"><span class="exercise-number">6)</span> <span style="direction:ltr;display:inline-block;">A(-2,-1) , B(3,4)</span><div class="answer-space"></div></div>
+        <div class="exercise"><span class="exercise-number">7)</span> <span style="direction:ltr;display:inline-block;">A(0,0) , B(6,3)</span><div class="answer-space"></div></div>
+        <div class="exercise"><span class="exercise-number">8)</span> <span style="direction:ltr;display:inline-block;">A(-3,2) , B(1,-2)</span><div class="answer-space"></div></div>
+    </div>
+    <h2>القسم الثاني: احسب الميل وحدد نوعه</h2>
+    <div class="exercise"><span class="exercise-number">9)</span> <span style="direction:ltr;display:inline-block;">A(1,3) , B(4,9)</span> &nbsp; m = ___ &nbsp; نوع: ___<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">10)</span> <span style="direction:ltr;display:inline-block;">A(2,7) , B(5,1)</span> &nbsp; m = ___ &nbsp; نوع: ___<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">11)</span> <span style="direction:ltr;display:inline-block;">A(-2,3) , B(4,3)</span> &nbsp; m = ___ &nbsp; نوع: ___<div class="answer-space"></div></div>
+    <h2>القسم الثالث: جد قيمة المجهول</h2>
+    <div class="exercise"><span class="exercise-number">12)</span> (1,2) و (3,k) ميله 4. &nbsp; k = ___<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">13)</span> (a,5) و (4,1) ميله -2. &nbsp; a = ___<div class="answer-space"></div></div>
+    <div class="exercise"><span class="exercise-number">14)</span> (-1,3) و (2,t) ميله 1/3. &nbsp; t = ___<div class="answer-space"></div></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورقة عمل: الهندسة المستوية</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            direction: rtl;
+            background: radial-gradient(circle at top right, #1e3a5f 0%, #0b1120 55%);
+            background-attachment: fixed;
+            color: #e2e8f0; min-height: 100vh; line-height: 1.7;
+        }
+        .container { max-width: 950px; margin: 0 auto; padding: 20px; }
+        h1 {
+            text-align: center; font-size: 26px; margin: 10px 0;
+            background: linear-gradient(90deg,#38bdf8,#22d3ee,#a78bfa);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .subtitle { text-align:center; color:#94a3b8; margin-bottom:15px; }
+        .top-links { text-align:center; margin-bottom:15px; }
+        .lnk {
+            display:inline-block; margin:5px; padding:9px 18px; border-radius:10px;
+            text-decoration:none; font-size:14px;
+        }
+        .lnk.back { background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.25); color:#e2e8f0; }
+        .lnk.print { background:rgba(37,99,235,0.15); border:1px solid rgba(37,99,235,0.35); color:#93c5fd; }
+        .section-title {
+            font-size:20px; color:#a78bfa; margin:28px 0 6px; padding-right:10px;
+            border-right:4px solid #a78bfa;
+        }
+        .exercise {
+            background: linear-gradient(145deg,#15223b,#0f1a2e);
+            border:1px solid rgba(148,163,184,0.12);
+            border-radius:16px; padding:22px 24px; margin:16px 0; position:relative;
+        }
+        .ex-num {
+            position:absolute; top:-14px; right:22px; width:36px; height:36px;
+            background:linear-gradient(135deg,#38bdf8,#22d3ee); border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:bold; color:#0b1120; font-size:16px;
+            box-shadow:0 4px 12px rgba(56,189,248,0.4);
+        }
+        .ex-level {
+            position:absolute; top:-12px; left:22px; padding:3px 12px; border-radius:20px;
+            font-size:12px; font-weight:bold;
+        }
+        .lvl-hard { background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; }
+        .lvl-mid { background:rgba(251,191,36,0.15); border:1px solid rgba(251,191,36,0.4); color:#fcd34d; }
+        .ex-title { font-size:17px; color:#22d3ee; margin-bottom:10px; font-weight:bold; }
+        .ex-q { font-size:16px; margin:6px 0; }
+        .given { margin:6px 0; }
+        .given b { color:#38bdf8; }
+        .math { direction:ltr; display:inline-block; unicode-bidi:embed; background:rgba(2,6,23,0.5); padding:1px 7px; border-radius:4px; font-weight:500; }
+        .graph-wrap { text-align:center; margin:14px 0; }
+        svg { background:#0a1420; border:1px solid rgba(148,163,184,0.2); border-radius:10px; max-width:100%; }
+        ul, ol { margin:8px 25px; } li { margin:6px 0; }
+        details { margin-top:14px; border-radius:12px; overflow:hidden; }
+        summary {
+            cursor:pointer; padding:12px 18px; background:rgba(34,197,94,0.12);
+            border:1px solid rgba(34,197,94,0.25); border-radius:12px;
+            color:#4ade80; font-weight:bold; list-style:none; user-select:none;
+        }
+        summary::-webkit-details-marker { display:none; }
+        .sol { padding:16px 20px; background:rgba(34,197,94,0.06); border:1px solid rgba(34,197,94,0.2); border-top:none; border-radius:0 0 12px 12px; font-size:15px; line-height:2; }
+        .sol .m { direction:ltr; display:inline-block; }
+        .sol ol { margin:8px 22px; }
+        footer { text-align:center; margin:40px 0 20px; color:#64748b; font-size:13px; }
+        footer a { color:#22d3ee; text-decoration:none; }
+        @media print {
+            body { background:#fff; color:#000; }
+            .top-links, summary { display:none; }
+            .sol { display:block !important; background:#f5f5f5; color:#000; border-color:#999; }
+            .exercise { border:1px solid #999; background:#fff; page-break-inside:avoid; }
+            .ex-title, .section-title { color:#000; }
+            svg { background:#fff; }
+            @page { margin:12mm; size:A4; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📐 ورقة عمل: الهندسة المستوية</h1>
+    <p class="subtitle">مثلثات · تشابه · فيثاغورس · رباعيات · طائرة ورقية · هندسة تحليلية — مستوى متقدّم مع براهين</p>
+    <div class="top-links">
+        <a href="index.html" class="lnk back">⬅ العودة</a>
+        <a href="#" onclick="window.print();return false;" class="lnk print">🖨️ اطبع / PDF</a>
+    </div>
+
+    <div id="content"></div>
+
+    <footer>
+        أُعدّ بواسطة <strong>Ibraheem Jaffar</strong> · <a href="mailto:ibraheem.jaffar@protonmail.com">ibraheem.jaffar@protonmail.com</a>
+    </footer>
+</div>
+
+<script src="geometry-data.js"></script>
+<script>
+function render() {
+    const c = document.getElementById('content');
+    let html = '';
+    let n = 0;
+    GEO.forEach(group => {
+        html += `<div class="section-title">${group.section}</div>`;
+        group.items.forEach(ex => {
+            n++;
+            const lvlClass = ex.level === 'hard' ? 'lvl-hard' : 'lvl-mid';
+            const lvlText = ex.level === 'hard' ? 'مستوى متقدّم' : 'مستوى متوسط';
+            const svg = ex.svg ? `<div class="graph-wrap">${ex.svg}</div>` : '';
+            const given = ex.given ? `<div class="given">${ex.given}</div>` : '';
+            html += `
+            <div class="exercise">
+                <div class="ex-num">${n}</div>
+                <div class="ex-level ${lvlClass}">${lvlText}</div>
+                <div class="ex-title">${ex.title}</div>
+                <div class="ex-q">${ex.q}</div>
+                ${given}
+                ${svg}
+                <details><summary>🔍 إظهار الحل / البرهان</summary><div class="sol">${ex.sol}</div></details>
+            </div>`;
+        });
+    });
+    c.innerHTML = html;
+}
+render();
+</script>
+</body>
+</html>
