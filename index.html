@@ -24,15 +24,16 @@
             min-height: 100vh;
             line-height: 1.7;
         }
-        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .container { max-width: 1600px; margin: 0 auto; padding: 14px 20px; }
+        #page-topic { max-width: 1000px; margin: 0 auto; }
 
         /* ===== HEADER ===== */
         .hero {
             text-align: center;
-            padding: 30px 15px 10px;
+            padding: 10px 15px 4px;
         }
         .hero h1 {
-            font-size: 32px;
+            font-size: 28px;
             background: linear-gradient(90deg, #38bdf8, #22d3ee, #a78bfa);
             -webkit-background-clip: text;
             background-clip: text;
@@ -54,15 +55,15 @@
         /* ===== TOPIC CARDS ===== */
         .topics-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 18px;
-            margin: 30px 0;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
         }
         .topic-card {
             background: linear-gradient(145deg, var(--card), #0f1a2e);
             border: 1px solid rgba(148,163,184,0.12);
-            border-radius: 18px;
-            padding: 24px 20px;
+            border-radius: 14px;
+            padding: 14px 14px 26px;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(.2,.8,.2,1);
             position: relative;
@@ -85,13 +86,13 @@
         }
         .topic-card:hover::before { transform: scaleX(1); }
         .topic-icon {
-            font-size: 36px;
-            margin-bottom: 12px;
+            font-size: 26px;
+            margin-bottom: 6px;
             display: block;
         }
-        .topic-name { font-size: 18px; font-weight: bold; color: var(--text); margin-bottom: 6px; }
+        .topic-name { font-size: 15px; font-weight: bold; color: var(--text); margin-bottom: 4px; line-height: 1.4; }
         .topic-count { font-size: 13px; color: var(--muted); }
-        .topic-arrow { position: absolute; bottom: 18px; left: 20px; color: var(--accent); font-size: 18px; opacity: 0.6; }
+        .topic-arrow { position: absolute; bottom: 8px; left: 12px; color: var(--accent); font-size: 15px; opacity: 0.6; }
 
         /* ===== EXERCISES PAGE ===== */
         .page-head {
@@ -190,14 +191,14 @@
         .solution-body .rtl-note { direction: rtl; text-align: right; color: var(--muted); display: block; }
 
         footer {
-            text-align: center; margin: 50px 0 25px; padding: 24px;
+            text-align: center; margin: 14px 0 8px; padding: 10px;
             border-top: 1px solid rgba(148,163,184,0.15);
             color: var(--muted); font-size: 14px;
         }
         footer strong { color: var(--accent); }
         footer a { color: var(--accent2); text-decoration: none; }
         .print-link {
-            display: inline-block; margin: 10px; padding: 11px 24px;
+            display: inline-block; margin: 5px; padding: 8px 18px;
             background: rgba(168,139,250,0.15);
             border: 1px solid rgba(168,139,250,0.35);
             color: #c4b5fd; border-radius: 12px;
@@ -243,7 +244,7 @@
     </div>
 
     <footer>
-        أُعدّ بواسطة <strong>Ibraheem Jaffar</strong><br>
+        أُعدّ بواسطة <strong>إبراهيم أبو جعفر</strong><br>
         <a href="mailto:ibraheem.jaffar@protonmail.com">ibraheem.jaffar@protonmail.com</a>
     </footer>
 </div>
@@ -264,7 +265,7 @@ function renderHome() {
         card.innerHTML = `
             <span class="topic-icon">${t.emoji}</span>
             <div class="topic-name">${t.name}</div>
-            <div class="topic-count">${t.exercises.length} تمارين</div>
+            <div class="topic-count">${t.exercises.length} ${(t.exercises.length >= 3 && t.exercises.length <= 10) ? 'تمارين' : 'تمرين'}</div>
             <span class="topic-arrow">←</span>`;
         grid.appendChild(card);
     });
