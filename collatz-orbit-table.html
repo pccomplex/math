@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collatz Orbit Length Table — n = 1 to 500</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Outfit:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --border: #e2e0d8;
+    --text: #1a1a1a;
+    --text2: #6b6860;
+    --accent: #1a3a5c;
+    --shared8: #c8520a;
+    --shared5: #1a6b3c;
+    --singleton: #8b7355;
+    --highlight: #fff3e0;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Outfit', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    padding: 40px 24px 80px;
+    min-height: 100vh;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header { margin-bottom: 40px; border-bottom: 2px solid var(--text); padding-bottom: 24px; }
+  header h1 {
+    font-size: 2rem; font-weight: 800; letter-spacing: -0.5px;
+    color: var(--accent); margin-bottom: 8px;
+  }
+  header p { color: var(--text2); font-family: var(--mono); font-size: 0.82rem; }
+
+  /* Legend */
+  .legend {
+    display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 28px;
+    padding: 16px 20px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 0.82rem; font-family: var(--mono);
+  }
+  .leg-item { display: flex; align-items: center; gap: 8px; }
+  .leg-dot {
+    width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0;
+  }
+
+  /* Filter controls */
+  .controls {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center;
+  }
+  .controls span { font-size: 0.8rem; color: var(--text2); font-family: var(--mono); }
+  .btn-filter {
+    padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); cursor: pointer; font-family: var(--mono);
+    font-size: 0.78rem; color: var(--text2); transition: .15s;
+  }
+  .btn-filter.active, .btn-filter:hover {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 0.83rem;
+    font-family: var(--mono); background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  thead th {
+    background: var(--accent); color: white;
+    padding: 10px 14px; text-align: left;
+    font-weight: 600; font-size: 0.75rem; letter-spacing: 1px;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:hover { background: #f0ede6; }
+  tbody td { padding: 8px 14px; vertical-align: top; }
+
+  .td-length {
+    font-weight: 700; font-size: 0.95rem; color: var(--accent);
+    white-space: nowrap;
+  }
+  .td-count { color: var(--text2); }
+
+  .numbers-cell {
+    max-width: 420px; line-height: 1.7;
+    color: var(--text);
+  }
+  .num { display: inline-block; margin: 1px 3px; }
+
+  .shared-cell { white-space: nowrap; }
+  .shared-8 {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    background: #fff0e6; color: var(--shared8);
+    border: 1px solid #f5c08a; font-weight: 700; font-size: 0.85rem;
+  }
+  .shared-5 {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    background: #e8f5ee; color: var(--shared5);
+    border: 1px solid #8dd4a8; font-weight: 700; font-size: 0.85rem;
+  }
+  .shared-none {
+    color: var(--text2); font-style: italic; font-size: 0.78rem;
+  }
+
+  .row-8 { background: #fffaf5; }
+  .row-5 { background: #f5fbf7; }
+  .row-single { background: #faf9f7; }
+
+  /* Summary bar */
+  .summary {
+    margin-top: 32px; padding: 20px 24px;
+    background: var(--accent); color: white; border-radius: 8px;
+    font-family: var(--mono); font-size: 0.82rem; line-height: 2;
+  }
+  .summary h3 { font-family: var(--sans); font-size: 1rem; margin-bottom: 8px; }
+
+  /* Search */
+  .search-wrap { margin-bottom: 16px; }
+  .search-wrap input {
+    padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px;
+    font-family: var(--mono); font-size: 0.85rem; width: 220px;
+    background: var(--surface); color: var(--text);
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+</style>
+</head>
+<body><a href="collatz.html" style="position:fixed;top:10px;left:10px;z-index:9999;padding:6px 14px;border-radius:999px;background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid rgba(148,163,184,.4);font:14px system-ui,sans-serif;text-decoration:none;">&larr; Collatz</a>
+<div class="container">
+
+<header>
+  <h1>Collatz Orbit Length Table</h1>
+  <p>n = 1 to 500 · grouped by orbit length · showing first shared backbone value</p>
+</header>
+
+<div class="legend">
+  <div class="leg-item">
+    <div class="leg-dot" style="background:#f5c08a;border:1px solid var(--shared8)"></div>
+    <span>First shared = <strong>8</strong> &nbsp;(lengths 5–16, short orbits)</span>
+  </div>
+  <div class="leg-item">
+    <div class="leg-dot" style="background:#8dd4a8;border:1px solid var(--shared5)"></div>
+    <span>First shared = <strong>5</strong> &nbsp;(lengths 17+, longer orbits)</span>
+  </div>
+  <div class="leg-item">
+    <div class="leg-dot" style="background:#d4cfc8;border:1px solid var(--border)"></div>
+    <span>Single number in group (no shared point)</span>
+  </div>
+  <div class="leg-item">
+    <div class="leg-dot" style="background:#c0000a"></div>
+    <span style="color:#c0000a;font-weight:700">Red = prime number</span>
+  </div>
+</div>
+
+<div class="controls">
+  <span>Filter:</span>
+  <button class="btn-filter active" onclick="filter(&#39;all&#39;,this)">All</button>
+  <button class="btn-filter" onclick="filter(&#39;8&#39;,this)">Shared = 8</button>
+  <button class="btn-filter" onclick="filter(&#39;5&#39;,this)">Shared = 5</button>
+  <button class="btn-filter" onclick="filter(&#39;single&#39;,this)">Singletons</button>
+  <button class="btn-filter" onclick="filter(&#39;multi&#39;,this)">Multi only</button>
+</div>
+
+<div class="search-wrap">
+  <input type="number" id="searchN" placeholder="Find number n..." oninput="searchN(this.value)" min="1" max="500">
+</div>
+
+<div class="table-wrap">
+<table id="mainTable">
+<thead>
+  <tr>
+    <th>Orbit length</th>
+    <th>Count</th>
+    <th>Numbers in group</th>
+    <th>First shared point</th>
+    <th>All shared values</th>
+  </tr>
+</thead>
+<tbody id="tbody"><tr class="row-single" id="row-0">
+      <td class="td-length">0</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">1</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-1">
+      <td class="td-length">1</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">2</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-2">
+      <td class="td-length">2</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">4</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-3">
+      <td class="td-length">3</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">8</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-4">
+      <td class="td-length">4</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">16</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-8" id="row-5">
+      <td class="td-length">5</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">5</span><span class="num" style="">32</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-6">
+      <td class="td-length">6</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">10</span><span class="num" style="">64</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-7">
+      <td class="td-length">7</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">3</span><span class="num" style="">20</span><span class="num" style="">21</span><span class="num" style="">128</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-8">
+      <td class="td-length">8</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="">6</span><span class="num" style="">40</span><span class="num" style="">42</span><span class="num" style="">256</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-9">
+      <td class="td-length">9</td>
+      <td class="td-count">5</td>
+      <td class="numbers-cell"><span class="num" style="">12</span><span class="num" style="color:#c0000a;font-weight:700;">13</span><span class="num" style="">80</span><span class="num" style="">84</span><span class="num" style="">85</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-10">
+      <td class="td-length">10</td>
+      <td class="td-count">5</td>
+      <td class="numbers-cell"><span class="num" style="">24</span><span class="num" style="">26</span><span class="num" style="">160</span><span class="num" style="">168</span><span class="num" style="">170</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-11">
+      <td class="td-length">11</td>
+      <td class="td-count">7</td>
+      <td class="numbers-cell"><span class="num" style="">48</span><span class="num" style="">52</span><span class="num" style="color:#c0000a;font-weight:700;">53</span><span class="num" style="">320</span><span class="num" style="">336</span><span class="num" style="">340</span><span class="num" style="">341</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-12">
+      <td class="td-length">12</td>
+      <td class="td-count">5</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">17</span><span class="num" style="">96</span><span class="num" style="">104</span><span class="num" style="">106</span><span class="num" style="color:#c0000a;font-weight:700;">113</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-13">
+      <td class="td-length">13</td>
+      <td class="td-count">8</td>
+      <td class="numbers-cell"><span class="num" style="">34</span><span class="num" style="">35</span><span class="num" style="">192</span><span class="num" style="">208</span><span class="num" style="">212</span><span class="num" style="">213</span><span class="num" style="">226</span><span class="num" style="color:#c0000a;font-weight:700;">227</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-14">
+      <td class="td-length">14</td>
+      <td class="td-count">12</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">11</span><span class="num" style="">68</span><span class="num" style="">69</span><span class="num" style="">70</span><span class="num" style="">75</span><span class="num" style="">384</span><span class="num" style="">416</span><span class="num" style="">424</span><span class="num" style="">426</span><span class="num" style="">452</span><span class="num" style="">453</span><span class="num" style="">454</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-15">
+      <td class="td-length">15</td>
+      <td class="td-count">8</td>
+      <td class="numbers-cell"><span class="num" style="">22</span><span class="num" style="color:#c0000a;font-weight:700;">23</span><span class="num" style="">136</span><span class="num" style="">138</span><span class="num" style="">140</span><span class="num" style="">141</span><span class="num" style="">150</span><span class="num" style="color:#c0000a;font-weight:700;">151</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-16">
+      <td class="td-length">16</td>
+      <td class="td-count">12</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">7</span><span class="num" style="">44</span><span class="num" style="">45</span><span class="num" style="">46</span><span class="num" style="">272</span><span class="num" style="">276</span><span class="num" style="color:#c0000a;font-weight:700;">277</span><span class="num" style="">280</span><span class="num" style="">282</span><span class="num" style="">300</span><span class="num" style="">301</span><span class="num" style="">302</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-17">
+      <td class="td-length">17</td>
+      <td class="td-count">6</td>
+      <td class="numbers-cell"><span class="num" style="">14</span><span class="num" style="">15</span><span class="num" style="">88</span><span class="num" style="">90</span><span class="num" style="">92</span><span class="num" style="">93</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-18">
+      <td class="td-length">18</td>
+      <td class="td-count">9</td>
+      <td class="numbers-cell"><span class="num" style="">28</span><span class="num" style="color:#c0000a;font-weight:700;">29</span><span class="num" style="">30</span><span class="num" style="">176</span><span class="num" style="">180</span><span class="num" style="color:#c0000a;font-weight:700;">181</span><span class="num" style="">184</span><span class="num" style="">186</span><span class="num" style="">201</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-19">
+      <td class="td-length">19</td>
+      <td class="td-count">15</td>
+      <td class="numbers-cell"><span class="num" style="">9</span><span class="num" style="">56</span><span class="num" style="">58</span><span class="num" style="">60</span><span class="num" style="color:#c0000a;font-weight:700;">61</span><span class="num" style="">352</span><span class="num" style="">360</span><span class="num" style="">362</span><span class="num" style="">368</span><span class="num" style="">369</span><span class="num" style="">372</span><span class="num" style="color:#c0000a;font-weight:700;">373</span><span class="num" style="color:#c0000a;font-weight:700;">401</span><span class="num" style="">402</span><span class="num" style="">403</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-20">
+      <td class="td-length">20</td>
+      <td class="td-count">7</td>
+      <td class="numbers-cell"><span class="num" style="">18</span><span class="num" style="color:#c0000a;font-weight:700;">19</span><span class="num" style="">112</span><span class="num" style="">116</span><span class="num" style="">117</span><span class="num" style="">120</span><span class="num" style="">122</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-21">
+      <td class="td-length">21</td>
+      <td class="td-count">11</td>
+      <td class="numbers-cell"><span class="num" style="">36</span><span class="num" style="color:#c0000a;font-weight:700;">37</span><span class="num" style="">38</span><span class="num" style="">224</span><span class="num" style="">232</span><span class="num" style="">234</span><span class="num" style="">240</span><span class="num" style="color:#c0000a;font-weight:700;">241</span><span class="num" style="">244</span><span class="num" style="">245</span><span class="num" style="">267</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-22">
+      <td class="td-length">22</td>
+      <td class="td-count">15</td>
+      <td class="numbers-cell"><span class="num" style="">72</span><span class="num" style="">74</span><span class="num" style="">76</span><span class="num" style="">77</span><span class="num" style="">81</span><span class="num" style="">448</span><span class="num" style="">464</span><span class="num" style="">468</span><span class="num" style="">469</span><span class="num" style="">480</span><span class="num" style="">482</span><span class="num" style="">483</span><span class="num" style="">488</span><span class="num" style="">490</span><span class="num" style="">497</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-23">
+      <td class="td-length">23</td>
+      <td class="td-count">8</td>
+      <td class="numbers-cell"><span class="num" style="">25</span><span class="num" style="">144</span><span class="num" style="">148</span><span class="num" style="color:#c0000a;font-weight:700;">149</span><span class="num" style="">152</span><span class="num" style="">154</span><span class="num" style="">162</span><span class="num" style="color:#c0000a;font-weight:700;">163</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-24">
+      <td class="td-length">24</td>
+      <td class="td-count">14</td>
+      <td class="numbers-cell"><span class="num" style="">49</span><span class="num" style="">50</span><span class="num" style="">51</span><span class="num" style="">288</span><span class="num" style="">296</span><span class="num" style="">298</span><span class="num" style="">304</span><span class="num" style="">308</span><span class="num" style="">309</span><span class="num" style="">321</span><span class="num" style="">324</span><span class="num" style="">325</span><span class="num" style="">326</span><span class="num" style="color:#c0000a;font-weight:700;">331</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-25">
+      <td class="td-length">25</td>
+      <td class="td-count">5</td>
+      <td class="numbers-cell"><span class="num" style="">98</span><span class="num" style="">99</span><span class="num" style="">100</span><span class="num" style="color:#c0000a;font-weight:700;">101</span><span class="num" style="">102</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-26">
+      <td class="td-length">26</td>
+      <td class="td-count">9</td>
+      <td class="numbers-cell"><span class="num" style="">33</span><span class="num" style="">196</span><span class="num" style="color:#c0000a;font-weight:700;">197</span><span class="num" style="">198</span><span class="num" style="">200</span><span class="num" style="">202</span><span class="num" style="">204</span><span class="num" style="">205</span><span class="num" style="">217</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-27">
+      <td class="td-length">27</td>
+      <td class="td-count">17</td>
+      <td class="numbers-cell"><span class="num" style="">65</span><span class="num" style="">66</span><span class="num" style="color:#c0000a;font-weight:700;">67</span><span class="num" style="">392</span><span class="num" style="">394</span><span class="num" style="">396</span><span class="num" style="color:#c0000a;font-weight:700;">397</span><span class="num" style="">400</span><span class="num" style="">404</span><span class="num" style="">405</span><span class="num" style="">408</span><span class="num" style="">410</span><span class="num" style="color:#c0000a;font-weight:700;">433</span><span class="num" style="">434</span><span class="num" style="">435</span><span class="num" style="">441</span><span class="num" style="">475</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-28">
+      <td class="td-length">28</td>
+      <td class="td-count">5</td>
+      <td class="numbers-cell"><span class="num" style="">130</span><span class="num" style="color:#c0000a;font-weight:700;">131</span><span class="num" style="">132</span><span class="num" style="">133</span><span class="num" style="">134</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-29">
+      <td class="td-length">29</td>
+      <td class="td-count">10</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">43</span><span class="num" style="">260</span><span class="num" style="">261</span><span class="num" style="">262</span><span class="num" style="">264</span><span class="num" style="">266</span><span class="num" style="">268</span><span class="num" style="color:#c0000a;font-weight:700;">269</span><span class="num" style="">273</span><span class="num" style="">289</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-30">
+      <td class="td-length">30</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">86</span><span class="num" style="">87</span><span class="num" style="color:#c0000a;font-weight:700;">89</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-31">
+      <td class="td-length">31</td>
+      <td class="td-count">6</td>
+      <td class="numbers-cell"><span class="num" style="">172</span><span class="num" style="color:#c0000a;font-weight:700;">173</span><span class="num" style="">174</span><span class="num" style="">177</span><span class="num" style="">178</span><span class="num" style="color:#c0000a;font-weight:700;">179</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-8" id="row-32">
+      <td class="td-length">32</td>
+      <td class="td-count">13</td>
+      <td class="numbers-cell"><span class="num" style="">57</span><span class="num" style="color:#c0000a;font-weight:700;">59</span><span class="num" style="">344</span><span class="num" style="">346</span><span class="num" style="">348</span><span class="num" style="color:#c0000a;font-weight:700;">349</span><span class="num" style="">354</span><span class="num" style="">355</span><span class="num" style="">356</span><span class="num" style="">357</span><span class="num" style="">358</span><span class="num" style="">385</span><span class="num" style="">423</span></td>
+      <td class="shared-cell"><span class="shared-8">8 &nbsp;(20<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">8(20<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-33">
+      <td class="td-length">33</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="">114</span><span class="num" style="">115</span><span class="num" style="">118</span><span class="num" style="">119</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-34">
+      <td class="td-length">34</td>
+      <td class="td-count">7</td>
+      <td class="numbers-cell"><span class="num" style="">39</span><span class="num" style="">228</span><span class="num" style="color:#c0000a;font-weight:700;">229</span><span class="num" style="">230</span><span class="num" style="">236</span><span class="num" style="">237</span><span class="num" style="">238</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-35">
+      <td class="td-length">35</td>
+      <td class="td-count">12</td>
+      <td class="numbers-cell"><span class="num" style="">78</span><span class="num" style="color:#c0000a;font-weight:700;">79</span><span class="num" style="">456</span><span class="num" style="">458</span><span class="num" style="">460</span><span class="num" style="color:#c0000a;font-weight:700;">461</span><span class="num" style="">465</span><span class="num" style="">472</span><span class="num" style="">473</span><span class="num" style="">474</span><span class="num" style="">476</span><span class="num" style="">477</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-36">
+      <td class="td-length">36</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="">153</span><span class="num" style="">156</span><span class="num" style="color:#c0000a;font-weight:700;">157</span><span class="num" style="">158</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-37">
+      <td class="td-length">37</td>
+      <td class="td-count">8</td>
+      <td class="numbers-cell"><span class="num" style="">305</span><span class="num" style="">306</span><span class="num" style="color:#c0000a;font-weight:700;">307</span><span class="num" style="">312</span><span class="num" style="">314</span><span class="num" style="">315</span><span class="num" style="">316</span><span class="num" style="color:#c0000a;font-weight:700;">317</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-38">
+      <td class="td-length">38</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">105</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-39">
+      <td class="td-length">39</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="">203</span><span class="num" style="">209</span><span class="num" style="">210</span><span class="num" style="color:#c0000a;font-weight:700;">211</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-40">
+      <td class="td-length">40</td>
+      <td class="td-count">10</td>
+      <td class="numbers-cell"><span class="num" style="">406</span><span class="num" style="">407</span><span class="num" style="color:#c0000a;font-weight:700;">409</span><span class="num" style="">418</span><span class="num" style="color:#c0000a;font-weight:700;">419</span><span class="num" style="">420</span><span class="num" style="color:#c0000a;font-weight:700;">421</span><span class="num" style="">422</span><span class="num" style="color:#c0000a;font-weight:700;">431</span><span class="num" style="">455</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-41">
+      <td class="td-length">41</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">135</span><span class="num" style="color:#c0000a;font-weight:700;">139</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-42">
+      <td class="td-length">42</td>
+      <td class="td-count">7</td>
+      <td class="numbers-cell"><span class="num" style="">270</span><span class="num" style="color:#c0000a;font-weight:700;">271</span><span class="num" style="">278</span><span class="num" style="">279</span><span class="num" style="color:#c0000a;font-weight:700;">281</span><span class="num" style="">287</span><span class="num" style="">303</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-44">
+      <td class="td-length">44</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">185</span><span class="num" style="">187</span><span class="num" style="color:#c0000a;font-weight:700;">191</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-45">
+      <td class="td-length">45</td>
+      <td class="td-count">9</td>
+      <td class="numbers-cell"><span class="num" style="">361</span><span class="num" style="">363</span><span class="num" style="color:#c0000a;font-weight:700;">367</span><span class="num" style="">370</span><span class="num" style="">371</span><span class="num" style="">374</span><span class="num" style="">375</span><span class="num" style="">382</span><span class="num" style="color:#c0000a;font-weight:700;">383</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-46">
+      <td class="td-length">46</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">123</span><span class="num" style="color:#c0000a;font-weight:700;">127</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-47">
+      <td class="td-length">47</td>
+      <td class="td-count">5</td>
+      <td class="numbers-cell"><span class="num" style="">246</span><span class="num" style="">247</span><span class="num" style="">249</span><span class="num" style="">254</span><span class="num" style="">255</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-48">
+      <td class="td-length">48</td>
+      <td class="td-count">7</td>
+      <td class="numbers-cell"><span class="num" style="">481</span><span class="num" style="">489</span><span class="num" style="">492</span><span class="num" style="">493</span><span class="num" style="">494</span><span class="num" style="">498</span><span class="num" style="color:#c0000a;font-weight:700;">499</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 11(23<sub>4</sub>), 13(31<sub>4</sub>), 16(100<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-49">
+      <td class="td-length">49</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">169</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-50">
+      <td class="td-length">50</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="">329</span><span class="num" style="">338</span><span class="num" style="">339</span><span class="num" style="color:#c0000a;font-weight:700;">359</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-52">
+      <td class="td-length">52</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">219</span><span class="num" style="">225</span><span class="num" style="color:#c0000a;font-weight:700;">239</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-53">
+      <td class="td-length">53</td>
+      <td class="td-count">8</td>
+      <td class="numbers-cell"><span class="num" style="">427</span><span class="num" style="">438</span><span class="num" style="color:#c0000a;font-weight:700;">439</span><span class="num" style="color:#c0000a;font-weight:700;">443</span><span class="num" style="">450</span><span class="num" style="">451</span><span class="num" style="">478</span><span class="num" style="color:#c0000a;font-weight:700;">479</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-54">
+      <td class="td-length">54</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">159</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-55">
+      <td class="td-length">55</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">295</span><span class="num" style="">318</span><span class="num" style="">319</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-58">
+      <td class="td-length">58</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">379</span><span class="num" style="">393</span><span class="num" style="">425</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-60">
+      <td class="td-length">60</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">283</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-63">
+      <td class="td-length">63</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">377</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-65">
+      <td class="td-length">65</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">251</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-67">
+      <td class="td-length">67</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">167</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-68">
+      <td class="td-length">68</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">334</span><span class="num" style="">335</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-69">
+      <td class="td-length">69</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">111</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-70">
+      <td class="td-length">70</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">222</span><span class="num" style="color:#c0000a;font-weight:700;">223</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-71">
+      <td class="td-length">71</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">444</span><span class="num" style="">445</span><span class="num" style="">446</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-73">
+      <td class="td-length">73</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">297</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-76">
+      <td class="td-length">76</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">395</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-78">
+      <td class="td-length">78</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">263</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-single" id="row-80">
+      <td class="td-length">80</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">175</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-81">
+      <td class="td-length">81</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">350</span><span class="num" style="">351</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-83">
+      <td class="td-length">83</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">233</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-84">
+      <td class="td-length">84</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">466</span><span class="num" style="color:#c0000a;font-weight:700;">467</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-85">
+      <td class="td-length">85</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">155</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-86">
+      <td class="td-length">86</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">310</span><span class="num" style="color:#c0000a;font-weight:700;">311</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-87">
+      <td class="td-length">87</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">103</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-88">
+      <td class="td-length">88</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">206</span><span class="num" style="">207</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-89">
+      <td class="td-length">89</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">412</span><span class="num" style="">413</span><span class="num" style="">414</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-90">
+      <td class="td-length">90</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">137</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-91">
+      <td class="td-length">91</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">274</span><span class="num" style="">275</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-92">
+      <td class="td-length">92</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">91</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-93">
+      <td class="td-length">93</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">182</span><span class="num" style="">183</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-94">
+      <td class="td-length">94</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">364</span><span class="num" style="">365</span><span class="num" style="">366</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-95">
+      <td class="td-length">95</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">121</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-96">
+      <td class="td-length">96</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">242</span><span class="num" style="">243</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-97">
+      <td class="td-length">97</td>
+      <td class="td-count">5</td>
+      <td class="numbers-cell"><span class="num" style="">447</span><span class="num" style="">484</span><span class="num" style="">485</span><span class="num" style="">486</span><span class="num" style="">495</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 40(220<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-98">
+      <td class="td-length">98</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">161</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-99">
+      <td class="td-length">99</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">322</span><span class="num" style="">323</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-100">
+      <td class="td-length">100</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">107</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-101">
+      <td class="td-length">101</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">214</span><span class="num" style="">215</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-102">
+      <td class="td-length">102</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">71</span><span class="num" style="">428</span><span class="num" style="">429</span><span class="num" style="">430</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-103">
+      <td class="td-length">103</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">142</span><span class="num" style="">143</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-104">
+      <td class="td-length">104</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">47</span><span class="num" style="">284</span><span class="num" style="">285</span><span class="num" style="">286</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-105">
+      <td class="td-length">105</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">94</span><span class="num" style="">95</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-106">
+      <td class="td-length">106</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">31</span><span class="num" style="">188</span><span class="num" style="">189</span><span class="num" style="">190</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-107">
+      <td class="td-length">107</td>
+      <td class="td-count">6</td>
+      <td class="numbers-cell"><span class="num" style="">62</span><span class="num" style="">63</span><span class="num" style="">376</span><span class="num" style="">378</span><span class="num" style="">380</span><span class="num" style="">381</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-108">
+      <td class="td-length">108</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">124</span><span class="num" style="">125</span><span class="num" style="">126</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-109">
+      <td class="td-length">109</td>
+      <td class="td-count">5</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">41</span><span class="num" style="">248</span><span class="num" style="">250</span><span class="num" style="">252</span><span class="num" style="">253</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-110">
+      <td class="td-length">110</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="">82</span><span class="num" style="color:#c0000a;font-weight:700;">83</span><span class="num" style="">496</span><span class="num" style="">500</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-111">
+      <td class="td-length">111</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="">27</span><span class="num" style="">164</span><span class="num" style="">165</span><span class="num" style="">166</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-112">
+      <td class="td-length">112</td>
+      <td class="td-count">7</td>
+      <td class="numbers-cell"><span class="num" style="">54</span><span class="num" style="">55</span><span class="num" style="">328</span><span class="num" style="">330</span><span class="num" style="">332</span><span class="num" style="">333</span><span class="num" style="color:#c0000a;font-weight:700;">337</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-113">
+      <td class="td-length">113</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">108</span><span class="num" style="color:#c0000a;font-weight:700;">109</span><span class="num" style="">110</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-114">
+      <td class="td-length">114</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="">216</span><span class="num" style="">218</span><span class="num" style="">220</span><span class="num" style="">221</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-115">
+      <td class="td-length">115</td>
+      <td class="td-count">7</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">73</span><span class="num" style="">432</span><span class="num" style="">436</span><span class="num" style="">437</span><span class="num" style="">440</span><span class="num" style="">442</span><span class="num" style="color:#c0000a;font-weight:700;">449</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-116">
+      <td class="td-length">116</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">145</span><span class="num" style="">146</span><span class="num" style="">147</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-117">
+      <td class="td-length">117</td>
+      <td class="td-count">6</td>
+      <td class="numbers-cell"><span class="num" style="">290</span><span class="num" style="">291</span><span class="num" style="">292</span><span class="num" style="color:#c0000a;font-weight:700;">293</span><span class="num" style="">294</span><span class="num" style="">299</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-118">
+      <td class="td-length">118</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">97</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-119">
+      <td class="td-length">119</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">193</span><span class="num" style="">194</span><span class="num" style="">195</span><span class="num" style="color:#c0000a;font-weight:700;">199</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-120">
+      <td class="td-length">120</td>
+      <td class="td-count">8</td>
+      <td class="numbers-cell"><span class="num" style="">386</span><span class="num" style="">387</span><span class="num" style="">388</span><span class="num" style="color:#c0000a;font-weight:700;">389</span><span class="num" style="">390</span><span class="num" style="">391</span><span class="num" style="">398</span><span class="num" style="">399</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-121">
+      <td class="td-length">121</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">129</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-122">
+      <td class="td-length">122</td>
+      <td class="td-count">4</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">257</span><span class="num" style="">258</span><span class="num" style="">259</span><span class="num" style="">265</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-124">
+      <td class="td-length">124</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">171</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-125">
+      <td class="td-length">125</td>
+      <td class="td-count">5</td>
+      <td class="numbers-cell"><span class="num" style="">342</span><span class="num" style="">343</span><span class="num" style="">345</span><span class="num" style="color:#c0000a;font-weight:700;">347</span><span class="num" style="color:#c0000a;font-weight:700;">353</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-127">
+      <td class="td-length">127</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="">231</span><span class="num" style="">235</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-128">
+      <td class="td-length">128</td>
+      <td class="td-count">6</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">457</span><span class="num" style="">459</span><span class="num" style="">462</span><span class="num" style="color:#c0000a;font-weight:700;">463</span><span class="num" style="">470</span><span class="num" style="">471</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-130">
+      <td class="td-length">130</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">313</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr><tr class="row-5" id="row-133">
+      <td class="td-length">133</td>
+      <td class="td-count">3</td>
+      <td class="numbers-cell"><span class="num" style="">411</span><span class="num" style="">415</span><span class="num" style="">417</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-5" id="row-141">
+      <td class="td-length">141</td>
+      <td class="td-count">2</td>
+      <td class="numbers-cell"><span class="num" style="color:#c0000a;font-weight:700;">487</span><span class="num" style="color:#c0000a;font-weight:700;">491</span></td>
+      <td class="shared-cell"><span class="shared-5">5 &nbsp;(11<sub>4</sub>)</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">5(11<sub>4</sub>), 8(20<sub>4</sub>), 10(22<sub>4</sub>), 16(100<sub>4</sub>), 20(110<sub>4</sub>), 23(113<sub>4</sub>)</td>
+    </tr><tr class="row-single" id="row-143">
+      <td class="td-length">143</td>
+      <td class="td-count">1</td>
+      <td class="numbers-cell"><span class="num" style="">327</span></td>
+      <td class="shared-cell"><span class="shared-none">singleton</span></td>
+      <td style="color:var(--text2);font-size:0.78rem">—</td>
+    </tr></tbody>
+</table>
+</div>
+
+<div class="summary">
+  <h3>Key finding</h3>
+  Within n = 1–500, every group of numbers sharing the same orbit length also shares a common value in their orbits.<br>
+  That common value is <strong>always</strong> a backbone node on the path ··· → 40 → 20 → 10 → 5 → 16 → 8 → 4 → 2 → 1<br>
+  <br>
+  Lengths 5–16 &nbsp;→ first shared = <span style="color:#f5c08a;font-weight:700">8</span> &nbsp;(= 4², two steps after the universal checkpoint 16)<br>
+  Lengths 17+ &nbsp; → first shared = <span style="color:#8dd4a8;font-weight:700">5</span> &nbsp;(= G₂, the gateway predecessor of 16)<br>
+  <br>
+  Only two distinct first-shared values exist across all 500 numbers. Both lie on the same descent path to 1.
+</div>
+
+</div>
+
+<script>
+const DATA = [{"length":0,"count":1,"numbers":[1],"first_shared":null,"shared":[]},{"length":1,"count":1,"numbers":[2],"first_shared":null,"shared":[]},{"length":2,"count":1,"numbers":[4],"first_shared":null,"shared":[]},{"length":3,"count":1,"numbers":[8],"first_shared":null,"shared":[]},{"length":4,"count":1,"numbers":[16],"first_shared":null,"shared":[]},{"length":5,"count":2,"numbers":[5,32],"first_shared":8,"shared":[8,16]},{"length":6,"count":2,"numbers":[10,64],"first_shared":8,"shared":[8,16]},{"length":7,"count":4,"numbers":[3,20,21,128],"first_shared":8,"shared":[8,16]},{"length":8,"count":4,"numbers":[6,40,42,256],"first_shared":8,"shared":[8,16]},{"length":9,"count":5,"numbers":[12,13,80,84,85],"first_shared":8,"shared":[8,16]},{"length":10,"count":5,"numbers":[24,26,160,168,170],"first_shared":8,"shared":[8,16]},{"length":11,"count":7,"numbers":[48,52,53,320,336,340,341],"first_shared":8,"shared":[8,16]},{"length":12,"count":5,"numbers":[17,96,104,106,113],"first_shared":8,"shared":[8,16]},{"length":13,"count":8,"numbers":[34,35,192,208,212,213,226,227],"first_shared":8,"shared":[8,16]},{"length":14,"count":12,"numbers":[11,68,69,70,75,384,416,424,426,452,453,454],"first_shared":8,"shared":[8,16]},{"length":15,"count":8,"numbers":[22,23,136,138,140,141,150,151],"first_shared":8,"shared":[8,16]},{"length":16,"count":12,"numbers":[7,44,45,46,272,276,277,280,282,300,301,302],"first_shared":8,"shared":[8,16]},{"length":17,"count":6,"numbers":[14,15,88,90,92,93],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":18,"count":9,"numbers":[28,29,30,176,180,181,184,186,201],"first_shared":8,"shared":[8,16]},{"length":19,"count":15,"numbers":[9,56,58,60,61,352,360,362,368,369,372,373,401,402,403],"first_shared":8,"shared":[8,16]},{"length":20,"count":7,"numbers":[18,19,112,116,117,120,122],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":21,"count":11,"numbers":[36,37,38,224,232,234,240,241,244,245,267],"first_shared":8,"shared":[8,16]},{"length":22,"count":15,"numbers":[72,74,76,77,81,448,464,468,469,480,482,483,488,490,497],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":23,"count":8,"numbers":[25,144,148,149,152,154,162,163],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":24,"count":14,"numbers":[49,50,51,288,296,298,304,308,309,321,324,325,326,331],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":25,"count":5,"numbers":[98,99,100,101,102],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":26,"count":9,"numbers":[33,196,197,198,200,202,204,205,217],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":27,"count":17,"numbers":[65,66,67,392,394,396,397,400,404,405,408,410,433,434,435,441,475],"first_shared":8,"shared":[8,16]},{"length":28,"count":5,"numbers":[130,131,132,133,134],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":29,"count":10,"numbers":[43,260,261,262,264,266,268,269,273,289],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":30,"count":3,"numbers":[86,87,89],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":31,"count":6,"numbers":[172,173,174,177,178,179],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":32,"count":13,"numbers":[57,59,344,346,348,349,354,355,356,357,358,385,423],"first_shared":8,"shared":[8,16]},{"length":33,"count":4,"numbers":[114,115,118,119],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":34,"count":7,"numbers":[39,228,229,230,236,237,238],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":35,"count":12,"numbers":[78,79,456,458,460,461,465,472,473,474,476,477],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":36,"count":4,"numbers":[153,156,157,158],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":37,"count":8,"numbers":[305,306,307,312,314,315,316,317],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":38,"count":1,"numbers":[105],"first_shared":null,"shared":[]},{"length":39,"count":4,"numbers":[203,209,210,211],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":40,"count":10,"numbers":[406,407,409,418,419,420,421,422,431,455],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":41,"count":2,"numbers":[135,139],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":42,"count":7,"numbers":[270,271,278,279,281,287,303],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":44,"count":3,"numbers":[185,187,191],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":45,"count":9,"numbers":[361,363,367,370,371,374,375,382,383],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":46,"count":2,"numbers":[123,127],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":47,"count":5,"numbers":[246,247,249,254,255],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":48,"count":7,"numbers":[481,489,492,493,494,498,499],"first_shared":5,"shared":[5,8,10,11,13,16]},{"length":49,"count":1,"numbers":[169],"first_shared":null,"shared":[]},{"length":50,"count":4,"numbers":[329,338,339,359],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":52,"count":3,"numbers":[219,225,239],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":53,"count":8,"numbers":[427,438,439,443,450,451,478,479],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":54,"count":1,"numbers":[159],"first_shared":null,"shared":[]},{"length":55,"count":3,"numbers":[295,318,319],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":58,"count":3,"numbers":[379,393,425],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":60,"count":1,"numbers":[283],"first_shared":null,"shared":[]},{"length":63,"count":1,"numbers":[377],"first_shared":null,"shared":[]},{"length":65,"count":1,"numbers":[251],"first_shared":null,"shared":[]},{"length":67,"count":1,"numbers":[167],"first_shared":null,"shared":[]},{"length":68,"count":2,"numbers":[334,335],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":69,"count":1,"numbers":[111],"first_shared":null,"shared":[]},{"length":70,"count":2,"numbers":[222,223],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":71,"count":3,"numbers":[444,445,446],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":73,"count":1,"numbers":[297],"first_shared":null,"shared":[]},{"length":76,"count":1,"numbers":[395],"first_shared":null,"shared":[]},{"length":78,"count":1,"numbers":[263],"first_shared":null,"shared":[]},{"length":80,"count":1,"numbers":[175],"first_shared":null,"shared":[]},{"length":81,"count":2,"numbers":[350,351],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":83,"count":1,"numbers":[233],"first_shared":null,"shared":[]},{"length":84,"count":2,"numbers":[466,467],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":85,"count":1,"numbers":[155],"first_shared":null,"shared":[]},{"length":86,"count":2,"numbers":[310,311],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":87,"count":1,"numbers":[103],"first_shared":null,"shared":[]},{"length":88,"count":2,"numbers":[206,207],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":89,"count":3,"numbers":[412,413,414],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":90,"count":1,"numbers":[137],"first_shared":null,"shared":[]},{"length":91,"count":2,"numbers":[274,275],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":92,"count":1,"numbers":[91],"first_shared":null,"shared":[]},{"length":93,"count":2,"numbers":[182,183],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":94,"count":3,"numbers":[364,365,366],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":95,"count":1,"numbers":[121],"first_shared":null,"shared":[]},{"length":96,"count":2,"numbers":[242,243],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":97,"count":5,"numbers":[447,484,485,486,495],"first_shared":5,"shared":[5,8,10,16,20,40]},{"length":98,"count":1,"numbers":[161],"first_shared":null,"shared":[]},{"length":99,"count":2,"numbers":[322,323],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":100,"count":1,"numbers":[107],"first_shared":null,"shared":[]},{"length":101,"count":2,"numbers":[214,215],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":102,"count":4,"numbers":[71,428,429,430],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":103,"count":2,"numbers":[142,143],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":104,"count":4,"numbers":[47,284,285,286],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":105,"count":2,"numbers":[94,95],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":106,"count":4,"numbers":[31,188,189,190],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":107,"count":6,"numbers":[62,63,376,378,380,381],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":108,"count":3,"numbers":[124,125,126],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":109,"count":5,"numbers":[41,248,250,252,253],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":110,"count":4,"numbers":[82,83,496,500],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":111,"count":4,"numbers":[27,164,165,166],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":112,"count":7,"numbers":[54,55,328,330,332,333,337],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":113,"count":3,"numbers":[108,109,110],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":114,"count":4,"numbers":[216,218,220,221],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":115,"count":7,"numbers":[73,432,436,437,440,442,449],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":116,"count":3,"numbers":[145,146,147],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":117,"count":6,"numbers":[290,291,292,293,294,299],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":118,"count":1,"numbers":[97],"first_shared":null,"shared":[]},{"length":119,"count":4,"numbers":[193,194,195,199],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":120,"count":8,"numbers":[386,387,388,389,390,391,398,399],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":121,"count":1,"numbers":[129],"first_shared":null,"shared":[]},{"length":122,"count":4,"numbers":[257,258,259,265],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":124,"count":1,"numbers":[171],"first_shared":null,"shared":[]},{"length":125,"count":5,"numbers":[342,343,345,347,353],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":127,"count":2,"numbers":[231,235],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":128,"count":6,"numbers":[457,459,462,463,470,471],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":130,"count":1,"numbers":[313],"first_shared":null,"shared":[]},{"length":133,"count":3,"numbers":[411,415,417],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":141,"count":2,"numbers":[487,491],"first_shared":5,"shared":[5,8,10,16,20,23]},{"length":143,"count":1,"numbers":[327],"first_shared":null,"shared":[]}];
+
+let activeFilter = 'all';
+let searchHighlight = null;
+
+function isPrime(n) {
+  if (n < 2) return false;
+  if (n === 2) return true;
+  if (n % 2 === 0) return false;
+  for (let i = 3; i <= Math.sqrt(n); i += 2)
+    if (n % i === 0) return false;
+  return true;
+}
+
+function b4(n) {
+  if (n === 0) return '0';
+  let d = [], m = n;
+  while (m > 0) { d.push(m % 4); m = Math.floor(m / 4); }
+  return d.reverse().join('');
+}
+
+function rowClass(row) {
+  if (row.count === 1) return 'row-single';
+  if (row.first_shared === 8) return 'row-8';
+  if (row.first_shared === 5) return 'row-5';
+  return '';
+}
+
+function sharedBadge(row) {
+  if (row.count === 1) return '<span class="shared-none">singleton</span>';
+  if (row.first_shared === 8) return `<span class="shared-8">8 &nbsp;(${b4(8)}<sub>4</sub>)</span>`;
+  if (row.first_shared === 5) return `<span class="shared-5">5 &nbsp;(${b4(5)}<sub>4</sub>)</span>`;
+  return '<span class="shared-none">—</span>';
+}
+
+function render(filterType, highlight) {
+  const tbody = document.getElementById('tbody');
+  let html = '';
+  for (const row of DATA) {
+    const isSingle = row.count === 1;
+    const isMulti  = row.count > 1;
+    if (filterType === '8'      && row.first_shared !== 8)   continue;
+    if (filterType === '5'      && row.first_shared !== 5)   continue;
+    if (filterType === 'single' && !isSingle) continue;
+    if (filterType === 'multi'  && !isMulti)  continue;
+
+    const cls = rowClass(row);
+    const badge = sharedBadge(row);
+    const allShared = row.shared.length > 0
+      ? row.shared.map(v => `${v}(${b4(v)}<sub>4</sub>)`).join(', ')
+      : '—';
+
+    // Numbers cell — highlight if searching
+    let numsHtml = '';
+    const showNums = row.numbers.slice(0, 30);
+    const extra = row.numbers.length > 30 ? `<span style="color:var(--text2)"> +${row.numbers.length-30} more</span>` : '';
+    numsHtml = showNums.map(n => {
+      const hl = highlight && n == highlight;
+      const prime = isPrime(n);
+      let style = '';
+      if (hl) style = 'background:#ffe066;border-radius:3px;padding:0 3px;font-weight:700;';
+      else if (prime) style = 'color:#c0000a;font-weight:700;';
+      return `<span class="num" style="${style}">${n}</span>`;
+    }).join('') + extra;
+
+    html += `<tr class="${cls}" id="row-${row.length}">
+      <td class="td-length">${row.length}</td>
+      <td class="td-count">${row.count}</td>
+      <td class="numbers-cell">${numsHtml}</td>
+      <td class="shared-cell">${badge}</td>
+      <td style="color:var(--text2);font-size:0.78rem">${allShared}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = html;
+}
+
+function filter(type, btn) {
+  activeFilter = type;
+  document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render(activeFilter, searchHighlight);
+}
+
+function searchN(val) {
+  const n = parseInt(val);
+  if (!n || n < 1 || n > 500) {
+    searchHighlight = null;
+    render(activeFilter, null);
+    return;
+  }
+  searchHighlight = n;
+  // Find which row contains n
+  const row = DATA.find(r => r.numbers.includes(n));
+  render('all', n);
+  if (row) {
+    document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+    document.querySelector('.btn-filter').classList.add('active');
+    activeFilter = 'all';
+    setTimeout(() => {
+      const el = document.getElementById(`row-${row.length}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+  }
+}
+
+render('all', null);
+</script>
+
+
+</body></html>

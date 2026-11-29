@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ערכים כמעט-ראשוניים וסינון – משפחת פולינומים מסוג דיקסון</title>
+  <style>
+    :root {
+      --bg: #f8f7f2;
+      --surface: #ffffff;
+      --primary: #1a3a5c;
+      --accent: #c8522a;
+      --text: #1e1e1e;
+      --muted: #5a5a5a;
+      --border: #d4d0c8;
+      --math-bg: #f0eff8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Noto Sans Hebrew', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      font-size: 16.5px;
+      direction: rtl;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      line-height: 1.4;
+    }
+
+    header .meta {
+      font-size: 0.95rem;
+      color: #b8cfe0;
+      margin-top: 0.5rem;
+    }
+
+    .toc-bar {
+      background: var(--primary);
+      border-top: 1px solid rgba(255,255,255,0.15);
+      padding: 0.55rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.2rem;
+      justify-content: center;
+    }
+
+    .toc-bar a {
+      color: #a8c8e0;
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: color 0.2s;
+    }
+    .toc-bar a:hover { color: #fff; }
+
+    .container {
+      max-width: 860px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Abstract */
+    .abstract-box {
+      background: var(--surface);
+      border-right: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 1.5rem 1.8rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .abstract-box h2 {
+      color: var(--accent);
+      font-size: 1.05rem;
+      margin-bottom: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Sections */
+    section {
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 1.8rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    }
+
+    section h2 {
+      color: var(--primary);
+      font-size: 1.25rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    section h3 {
+      color: var(--primary);
+      font-size: 1.05rem;
+      margin: 1.3rem 0 0.6rem;
+    }
+
+    p { margin-bottom: 0.9rem; }
+
+    /* Math display */
+    .math {
+      background: var(--math-bg);
+      border: 1px solid #d8d6f0;
+      border-radius: 4px;
+      padding: 0.7rem 1.1rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.92rem;
+      direction: ltr;
+      text-align: center;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    /* Theorem/Lemma boxes */
+    .thm-box {
+      border-radius: 5px;
+      padding: 1rem 1.3rem;
+      margin: 1.2rem 0;
+    }
+
+    .thm-box.theorem  { background: #eef3fb; border-right: 3px solid #3a6bbf; }
+    .thm-box.lemma    { background: #f3fbee; border-right: 3px solid #3a9f4a; }
+    .thm-box.corollary{ background: #fdf6ee; border-right: 3px solid #bf8a3a; }
+    .thm-box.remark   { background: #fafafa;  border-right: 3px solid #888; }
+    .thm-box.definition { background: #fef9ee; border-right: 3px solid #c8a020; }
+
+    .thm-box strong {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    /* Table */
+    .tbl-wrap { overflow-x: auto; margin: 1rem 0; }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.93rem;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.55rem 0.9rem;
+      text-align: center;
+    }
+    td {
+      padding: 0.45rem 0.9rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:nth-child(even) td { background: #f4f4f4; }
+
+    /* Keyword tags */
+    .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+    .kw {
+      background: #e8eef7;
+      color: var(--primary);
+      border-radius: 20px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.83rem;
+      border: 1px solid #c0cee0;
+    }
+
+    /* Summary highlight */
+    .highlight {
+      background: linear-gradient(135deg, #fff8e1, #fff3cd);
+      border: 1px solid #f0c040;
+      border-radius: 6px;
+      padding: 1rem 1.3rem;
+      margin: 1rem 0;
+    }
+
+    .highlight strong { color: var(--accent); }
+
+    /* Numbered results */
+    ol.results { padding-right: 1.3rem; }
+    ol.results li { margin-bottom: 0.7rem; }
+
+    /* Refs */
+    .refs ol { padding-right: 1.5rem; font-size: 0.9rem; direction: ltr; text-align: left; }
+    .refs ol li { margin-bottom: 0.4rem; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 2rem 1rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    .note-tag {
+      display: inline-block;
+      background: #fdecea;
+      color: #b03020;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      padding: 0.1rem 0.5rem;
+      margin-right: 0.3rem;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body><a href="collatz.html" style="position:fixed;top:10px;left:10px;z-index:9999;padding:6px 14px;border-radius:999px;background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid rgba(148,163,184,.4);font:14px system-ui,sans-serif;text-decoration:none;">&larr; Collatz</a>
+
+<header>
+  <h1>ערכים כמעט-ראשוניים ותכונות סינון<br>של משפחה פרמטרית של פולינומים מסוג דיקסון</h1>
+  <div class="meta">
+    מאת: <strong>איברהים אבו ג'פר</strong> — חוקר עצמאי, ישראל<br>
+    תרגום לעברית של הגרסה המשוכתבת שנשלחה לפרסום
+  </div>
+</header>
+
+<nav class="toc-bar">
+  <a href="#abstract">תקציר</a>
+  <a href="#intro">מבוא</a>
+  <a href="#family">המשפחה</a>
+  <a href="#dickson">קשר לדיקסון</a>
+  <a href="#divisibility">משפטי חלוקה</a>
+  <a href="#sieve">ניתוח מסנן</a>
+  <a href="#p2">משפט P₂</a>
+  <a href="#overlap">חפיפה</a>
+  <a href="#immunity">חסינות משולבת</a>
+  <a href="#arithmetic">מבנה חשבוני</a>
+  <a href="#computational">ראיות חישוביות</a>
+  <a href="#open">בעיות פתוחות</a>
+  <a href="#refs">ביבליוגרפיה</a>
+</nav>
+
+<div class="container">
+
+  <!-- KEYWORDS -->
+  <div style="margin-bottom:1.5rem;">
+    <div class="keywords">
+      <span class="kw">כמעט-ראשוניים</span>
+      <span class="kw">שיטות מסנן</span>
+      <span class="kw">השערת בוניאקובסקי</span>
+      <span class="kw">פולינומי דיקסון</span>
+      <span class="kw">סדרות לוקאס</span>
+      <span class="kw">אוטומורפיזם פרובניוס</span>
+      <span class="kw">ראשוניים תאומים</span>
+    </div>
+    <p style="font-size:0.85rem; color:var(--muted); margin-top:0.4rem;"><strong>MSC 2020:</strong> 11N36, 11N32, 11A41, 11B39</p>
+  </div>
+
+  <!-- ABSTRACT -->
+  <div class="abstract-box" id="abstract">
+    <h2>תקציר</h2>
+    <p>
+      עבור כל מספר שלם חיובי <em>m</em>, נגדיר <em>β(m)</em> כשורש החיובי של המשוואה <em>x² − x − m = 0</em>, כלומר
+      <em>β(m) = (1 + √(1+4m)) / 2</em>. לכל ראשוני אי-זוגי <em>P</em> נגדיר
+      <em>f<sub>P</sub>(m) = β(m)<sup>P</sup> − (β(m)−1)<sup>P</sup></em>.
+    </p>
+    <p>
+      זהו פולינום ב-<em>m</em> ממעלה <em>(P−1)/2</em>, הקשור לפולינומי דיקסון ולסדרות לוקאס.
+      מתקיים: <em>f<sub>P</sub>(1) = L<sub>P</sub></em> (מספרי לוקאס)
+      ו-<em>f<sub>P</sub>(2) = 2<sup>P</sup>−1</em> (מספרי מרסן).
+    </p>
+    <p>
+      המאמר מוכיח שני תוצאות חלוקה עיקריות: (i)&nbsp;<em>f<sub>P</sub>(m) ≡ 1 (mod P)</em> לכל <em>m</em>
+      (באמצעות אוטומורפיזם פרובניוס), ו-(ii) לכל ראשוני <em>q &lt; P</em>, לפולינום <em>f<sub>P</sub></em>
+      אין שורשים מודולו <em>q</em>. בנוסף, מוכח כי <em>f<sub>P</sub>(m)</em> אי-פריק מעל ℚ לכל ראשוני <em>P</em>
+      אי-זוגי, דרך קריטריון אייזנשטיין.
+    </p>
+    <p>
+      תוצאות אלה גוררות כי צפיפות הסינון של <em>f<sub>5</sub>(m) = 5m²+5m+1</em> עולה על זו של <em>n²+1</em>
+      בגורם של <em>(5/3)·c₀ ≈ 1.615</em>. המאמר מוכיח בקפידה, דרך אימות מפורש של כל תנאי המסנן
+      של אייוואניץ (1978), כי <em>5m²+5m+1</em> מייצג אינסוף מספרים עם לכל היותר שני גורמים ראשוניים
+      (<em>P₂</em>), עם קבוע באטמן–הורן <em>C<sub>f</sub> ≈ 2.69</em> לעומת <em>C<sub>g</sub> ≈ 1.37</em> עבור <em>n²+1</em>.
+    </p>
+    <p>
+      כמו כן מוכח כי החפיפה בין כל שני איברים <em>f<sub>P₁</sub></em> ו-<em>f<sub>P₂</sub></em> סופית
+      (בצמצום לעקומות אליפטיות ומשפט זיגל/פאלטינגס), וכי עבור קלטים ראשוניים קבוצות הפלט
+      זרות לחלוטין. משפט חסינות משולבת מראה כי שבעה איברי המשפחה יחד אין להם מחלק ראשוני
+      משותף מתחת ל-500.
+    </p>
+  </div>
+
+  <!-- SECTION 1: Introduction -->
+  <section id="intro">
+    <h2>1. מבוא</h2>
+    <p>
+      <strong>השערת בוניאקובסקי</strong> (1857) טוענת כי כל פולינום אי-פריק <em>f(m) ∈ ℤ[m]</em>
+      עם מקדם מוביל חיובי וללא מחלק ראשוני קבוע מייצג אינסוף ראשוניים.
+      למרות פשטותה, ההשערה נותרת פתוחה לכל פולינום אי-פריק ממעלה ≥ 2.
+    </p>
+    <p>
+      התוצאות החזקות ביותר הידועות הן <strong>תוצאות כמעט-ראשוניות</strong> שמתקבלות
+      בשיטות מסנן. אייוואניץ (1978) הוכיח כי <em>n²+1</em> הוא מכפלה של לכל היותר שני
+      ראשוניים (<em>P₂</em>) עבור אינסוף ערכי <em>n</em>, באמצעות מסנן חצי-ממדי.
+    </p>
+    <p>
+      המאמר הנוכחי חוקר את המשפחה הפרמטרית:
+    </p>
+    <div class="math">f<sub>P</sub>(m) = β(m)<sup>P</sup> − (β(m)−1)<sup>P</sup> , &nbsp;&nbsp; β(m) = (1 + √(1+4m)) / 2</div>
+    <p>האיברים הראשונים של המשפחה הם:</p>
+    <div class="math">f₃(m) = 3m+1 &nbsp;|&nbsp; f₅(m) = 5m²+5m+1 &nbsp;|&nbsp; f₇(m) = 7m³+14m²+7m+1</div>
+    <p>
+      בכלל, <em>f<sub>P</sub>(m)</em> הוא פולינום ממעלה <em>(P−1)/2</em> עם מקדם מוביל <em>P</em>
+      ואיבר קבוע 1. המשפחה מכילה כמקרים מיוחדים את מספרי לוקאס, מספרי מרסן ומספרי מרסן
+      המוכללים.
+    </p>
+
+    <h3>תוצאות עיקריות</h3>
+    <ol class="results">
+      <li><strong>משפטי חלוקה:</strong> <em>f<sub>P</sub>(m) ≡ 1 (mod P)</em> לכל <em>m</em>; ל-<em>f<sub>P</sub></em> אין שורשים מודולו כל ראשוני <em>q &lt; P</em>.</li>
+      <li><strong>אי-פריקות:</strong> <em>f<sub>P</sub>(m)</em> אי-פריק מעל ℚ לכל ראשוני <em>P</em> אי-זוגי.</li>
+      <li><strong>עדיפות מסנן:</strong> צפיפות הסינון של <em>f₅</em> עולה על זו של <em>n²+1</em> בגורם ≈ 1.615.</li>
+      <li><strong>משפט P₂:</strong> <em>5m²+5m+1</em> מייצג אינסוף <em>P₂</em>-מספרים, עם <em>C<sub>f</sub> ≈ 2.69</em>.</li>
+      <li><strong>סופיות חפיפה:</strong> לכל שני ראשוניים <em>P₁ ≠ P₂</em>, חפיפת הקבוצות <em>f<sub>P₁</sub></em> ו-<em>f<sub>P₂</sub></em> סופית.</li>
+      <li><strong>חסינות משולבת:</strong> שבעה איברי המשפחה יחד אין להם מחלק ראשוני משותף מתחת ל-500.</li>
+      <li><strong>מבנה חשבוני:</strong> <em>f₃(m) = 3m+1</em> מציג כללי כפל מפורשים; הסימטריה שלה קשורה לראשוניים תאומים.</li>
+    </ol>
+  </section>
+
+  <!-- SECTION 2: The Polynomial Family -->
+  <section id="family">
+    <h2>2. משפחת הפולינומים</h2>
+
+    <div class="thm-box definition">
+      <strong>הגדרה (β(m))</strong>
+      עבור מספר שלם חיובי <em>m</em>, נגדיר <em>β(m)</em> כשורש החיובי של <em>x² − x − m = 0</em>:
+      <div class="math">β(m) = (1 + √(1+4m)) / 2</div>
+      השורש הצמוד הוא <em>β'(m) = 1 − β(m)</em>. מתקיים: β + β' = 1, β·β' = −m.
+    </div>
+
+    <p>
+      מכיוון ש-<em>β</em> מקיים משוואה ריבועית, כל חזקה <em>βⁿ</em> מצטמצמת לביטוי לינארי ב-<em>β</em>:
+      <em>βⁿ = A<sub>n</sub>(m)·β + B<sub>n</sub>(m)</em>, כאשר <em>A<sub>n</sub>, B<sub>n</sub> ∈ ℤ[m]</em>
+      מקיימים נסיגה פשוטה.
+    </p>
+
+    <div class="thm-box theorem">
+      <strong>משפט (שלמות וצורת הפולינום)</strong>
+      לכל מספר שלם אי-זוגי <em>n ≥ 1</em> ולכל שלם חיובי <em>m</em>:
+      <em>β(m)ⁿ − (β(m)−1)ⁿ ∈ ℤ[m]</em>.
+      עבור ראשוני אי-זוגי <em>P</em>, הפולינום <em>f<sub>P</sub>(m)</em> הוא ממעלה <em>(P−1)/2</em>,
+      מקדם מוביל <em>P</em>, ואיבר קבוע 1.
+    </div>
+
+    <div class="thm-box theorem">
+      <strong>משפט (אי-פריקות)</strong>
+      לכל ראשוני <em>P</em> אי-זוגי, הפולינום <em>f<sub>P</sub>(m) ∈ ℤ[m]</em> אי-פריק מעל ℚ.
+    </div>
+    <p>
+      <em>הוכחה (רעיון):</em> נגדיר את הפולינום ה<em>הדדי</em>
+      <em>h(t) = t<sup>d</sup> · f<sub>P</sub>(1/t)</em> (כאשר <em>d = (P−1)/2</em>).
+      זהו פולינום מוני עם איבר קבוע <em>P</em> ועם כל המקדמים הביניים מתחלקים ב-<em>P</em>
+      (מאחר ש-<em>P</em> ראשוני ו-<em>P | C(P,k)</em> ל-<em>1 ≤ k ≤ P−1</em>).
+      לכן קריטריון אייזנשטיין ב-<em>P</em> מבטיח את אי-פריקות <em>h</em>, ומכאן של <em>f<sub>P</sub></em>.
+    </p>
+
+    <h3>מקרים מיוחדים קלאסיים</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>m</th><th>β(m)</th><th>f<sub>P</sub>(m)</th><th>שם</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>φ (יחס הזהב)</td><td>L<sub>P</sub></td><td>מספרי לוקאס</td></tr>
+          <tr><td>2</td><td>2</td><td>2<sup>P</sup> − 1</td><td>מספרי מרסן</td></tr>
+          <tr><td>6</td><td>3</td><td>3<sup>P</sup> − 2<sup>P</sup></td><td>—</td></tr>
+          <tr><td>n(n−1)</td><td>n</td><td>n<sup>P</sup> − (n−1)<sup>P</sup></td><td>מרסן מוכלל</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 3: Dickson connection -->
+  <section id="dickson">
+    <h2>3. קשר לפולינומי דיקסון וסדרות לוקאס</h2>
+    <p>
+      פולינומי דיקסון מוגדרים על ידי הנסיגה <em>D<sub>n</sub>(x, a) = x·D<sub>n−1</sub>(x,a) − a·D<sub>n−2</sub>(x,a)</em>
+      עם תנאי התחלה <em>D₀ = 2, D₁ = x</em>.
+      סדרות לוקאס (<em>U<sub>n</sub>, V<sub>n</sub></em>) קשורות אף הן לאותה מבנה אלגברי.
+    </p>
+    <p>
+      עבור <em>α = β(m)</em> ו-<em>γ = β(m)−1</em>, מתקיים:
+    </p>
+    <div class="math">f<sub>P</sub>(m) = α<sup>P</sup> − γ<sup>P</sup> = U<sub>P</sub>(α+γ, αγ) = U<sub>P</sub>(1, −m)</div>
+    <p>
+      כלומר, <em>f<sub>P</sub>(m)</em> הוא בדיוק הפולינום <em>U<sub>P</sub>(1, −m)</em> בנוטציה
+      של סדרות לוקאס. הפרמטריזציה ב-<em>m</em> — שינוי הבסיס הריבועי בעוד המעריך קבוע — היא
+      שמולידה את תכונות החלוקה שלא נוצלו קודם.
+    </p>
+  </section>
+
+  <!-- SECTION 4: Divisibility -->
+  <section id="divisibility">
+    <h2>4. משפטי חלוקה</h2>
+
+    <div class="thm-box theorem">
+      <strong>משפט פרובניוס: f<sub>P</sub>(m) ≡ 1 (mod P) לכל m</strong>
+      עבור כל ראשוני <em>P</em> אי-זוגי ולכל מספר שלם חיובי <em>m</em>:
+      <div class="math">f<sub>P</sub>(m) ≡ 1 (mod P)</div>
+    </div>
+    <p>
+      <em>הוכחה:</em> ב-𝔽<sub>P</sub>, אוטומורפיזם פרובניוס נותן <em>β<sup>P</sup> = β</em>
+      ו-<em>(β−1)<sup>P</sup> = β−1</em>, ולכן <em>f<sub>P</sub>(m) = β − (β−1) = 1</em> ב-𝔽<sub>P</sub>.
+    </p>
+
+    <div class="thm-box theorem">
+      <strong>משפט הרחבה: אין שורשים לראשוניים קטנים</strong>
+      לכל ראשוני <em>q &lt; P</em> ולכל מספר שלם <em>m</em>:
+      <div class="math">f<sub>P</sub>(m) ≢ 0 (mod q)</div>
+    </div>
+    <p>
+      <em>רעיון ההוכחה:</em> מאחר ש-<em>gcd(P, q−1) = 1</em> (כי <em>q−1 &lt; P</em>),
+      העתקה <em>x ↦ x<sup>P</sup></em> היא ביקציה על 𝔽<sub>q</sub>*,
+      ולכן <em>α<sup>P</sup> ≠ γ<sup>P</sup></em> כאשר <em>α ≠ γ</em>.
+      במקרה בו <em>x²−x−m</em> אי-פריק מעל 𝔽<sub>q</sub>, ניתוח בגוף 𝔽<sub>q²</sub>
+      מוביל לסתירה באמצעות ניתוח סדר האיבר <em>γ = β/(1−β)</em>.
+    </p>
+
+    <div class="thm-box corollary">
+      <strong>מסקנה: המחלק הראשוני הקטן ביותר</strong>
+      הראשוני הקטן ביותר <em>q</em> שיכול לחלק ערך כלשהו של <em>f<sub>P</sub></em>
+      מקיים <em>q ≡ ±1 (mod P)</em>, ובפרט <em>q ≥ 2P−1</em>.
+    </div>
+
+    <h3>טבלת המחלק הראשוני הקטן ביותר (מאומת חישובית)</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>P</th><th>ראשוני q ראשון שמחלק</th><th>תנאי קונגרואנציה</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>5</td><td>11</td><td>11 ≡ 1 (mod 5)</td></tr>
+          <tr><td>7</td><td>13</td><td>13 ≡ −1 (mod 7)</td></tr>
+          <tr><td>11</td><td>23</td><td>23 ≡ 1 (mod 11)</td></tr>
+          <tr><td>13</td><td>53</td><td>53 ≡ 1 (mod 13)</td></tr>
+          <tr><td>17</td><td>67</td><td>67 ≡ −1 (mod 17)</td></tr>
+          <tr><td>19</td><td>37</td><td>37 ≡ −1 (mod 19)</td></tr>
+          <tr><td>23</td><td>47</td><td>47 ≡ 1 (mod 23)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Sieve -->
+  <section id="sieve">
+    <h2>5. תוצאות תיאורטיות-מסנן</h2>
+
+    <h3>צפיפויות מקומיות</h3>
+    <p>
+      עבור פולינום <em>f(m)</em> וראשוני <em>p</em>, נגדיר את הצפיפות המקומית
+      <em>ρ<sub>f</sub>(p) = #{m ∈ ℤ/pℤ : f(m) ≡ 0 (mod p)}</em>.
+    </p>
+    <p>עבור <em>f(m) = f₅(m) = 5m²+5m+1</em> (דיסקרימיננטה Δ = 5):</p>
+    <div class="math">ρ<sub>f</sub>(p) = 0 אם p ∈ {2,3,5,7} או p ≡ ±2 (mod 5); &nbsp; ρ<sub>f</sub>(p) = 2 אם p ≡ ±1 (mod 5)</div>
+
+    <h3>השוואה עם n²+1</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>p</th><th>ρ<sub>f₅</sub>(p)</th><th>ρ<sub>n²+1</sub>(p)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2</td><td>0</td><td>0</td></tr>
+          <tr><td>3</td><td>0</td><td>0</td></tr>
+          <tr><td>5</td><td>0</td><td>2</td></tr>
+          <tr><td>7</td><td>0</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      הפולינום <em>f₅</em> חסין לחלוטין ל-<em>p = 5</em> (ול-<em>p = 2, 3</em>),
+      בעוד <em>n²+1</em> אינו חסין ל-<em>p = 5</em>.
+    </p>
+
+    <div class="thm-box theorem">
+      <strong>יחס צפיפות הסינון</strong>
+      <div class="math">V<sub>f</sub>(z) / V<sub>g</sub>(z) → (5/3) · c₀ ≈ 1.615 כאשר z → ∞</div>
+      כאשר <em>c₀ = ∏<sub>p&gt;7</sub> [(1−ρ<sub>f</sub>(p)/p)/(1−ρ<sub>g</sub>(p)/p)] ≈ 0.969</em>.
+    </div>
+
+    <h3>קבוע באטמן–הורן</h3>
+    <p>
+      השערת באטמן–הורן מנבאת <em>π<sub>f</sub>(N) ~ C<sub>f</sub> · N/log(N)</em>.
+      חישוב עד <em>p = 10,000</em> נותן:
+    </p>
+    <div class="highlight">
+      <strong>C<sub>f</sub> ≈ 2.69</strong> עבור <em>5m²+5m+1</em> &nbsp;|&nbsp;
+      <strong>C<sub>g</sub> ≈ 1.37</strong> עבור <em>n²+1</em><br>
+      יחס: <strong>C<sub>f</sub>/C<sub>g</sub> ≈ 1.96</strong> — פי שניים יותר ראשוניים בטווחים דומים.
+    </div>
+
+    <h3>אימות אמפירי</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>N</th><th>ראשוניים n²+1</th><th>שיעור</th><th>ראשוניים f₅</th><th>שיעור</th><th>יחס</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>100</td><td>19</td><td>19.0%</td><td>49</td><td>49.0%</td><td>2.58</td></tr>
+          <tr><td>500</td><td>70</td><td>14.0%</td><td>208</td><td>41.6%</td><td>2.97</td></tr>
+          <tr><td>1,000</td><td>112</td><td>11.2%</td><td>356</td><td>35.6%</td><td>3.18</td></tr>
+          <tr><td>5,000</td><td>472</td><td>9.4%</td><td>1,365</td><td>27.3%</td><td>2.89</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 6: P2 theorem -->
+  <section id="p2">
+    <h2>6. משפט ה-P₂</h2>
+
+    <div class="thm-box theorem">
+      <strong>משפט P₂ (התוצאה המרכזית)</strong>
+      קיימים אינסוף מספרים שלמים חיוביים <em>m</em> כך ש-Ω(5m²+5m+1) ≤ 2. יותר מדויק:
+      <div class="math">#{m ≤ N : Ω(5m²+5m+1) ≤ 2} ≫ N / (log N)²</div>
+    </div>
+
+    <p>
+      ההוכחה מתבצעת דרך אימות מפורש של חמשת תנאי מסנן אייוואניץ (1978):
+    </p>
+
+    <div class="thm-box lemma">
+      <strong>למה H1 — אי-פריקות ואין מחלק קבוע</strong>
+      הפולינום <em>5m²+5m+1</em> אי-פריק מעל ℚ וללא מחלק ראשוני קבוע.
+      (מ-<em>f₅(m) ≡ 1 (mod 5)</em> ומ-<em>q ∤ f₅(m)</em> לכל <em>q &lt; 5</em>.)
+    </div>
+
+    <div class="thm-box lemma">
+      <strong>למה H2 — ריבויות וממד מסנן κ = 1</strong>
+      <em>ρ(d)</em> ריבויית. מאחר שהראשוניים <em>≡ ±1 (mod 5)</em> בעלי צפיפות 1/2,
+      מכפלת המסנן גדלה כ-(log z)<sup>1</sup>, ולכן ממד המסנן <em>κ = 1</em>.
+    </div>
+
+    <div class="thm-box lemma">
+      <strong>למה H3 — הערכות Type I (חסמי שגיאה)</strong>
+      לכל <em>A &gt; 0</em>, קיים <em>B = B(A)</em> כך ש:
+      <div class="math">Σ<sub>d ≤ D</sub> |R<sub>d</sub>| ≪ N/(log N)<sup>A</sup> , &nbsp; D = N<sup>1/2</sup>/(log N)<sup>B</sup></div>
+      נסמך על חסם ויל לסכומי אופי ועל מסנן הנפה הגדול.
+    </div>
+
+    <div class="thm-box lemma">
+      <strong>למה H4 — הערכות Type II (בילינאריות)</strong>
+      באמצעות עיקרון ה-switching של אייוואניץ וחסם ויל,
+      מתקיים חסם בילינארי מתאים עבור <em>f(mn)</em>.
+    </div>
+
+    <div class="thm-box lemma">
+      <strong>למה H5 — תאימות הרמות</strong>
+      רמת החלוקה <em>D = N<sup>1/2−ε</sup></em> תואמת את הערכות Type I ו-Type II,
+      בדיוק כמו ב-Iwaniec (1978) עבור <em>n²+1</em>.
+    </div>
+
+    <p>
+      עם חמשת הלמות מאומתות, <em>משפט 1 של אייוואניץ (1978)</em> מסיק ישירות את
+      חסם ה-P₂ עבור <em>5m²+5m+1</em>. 
+    </p>
+
+    <div class="thm-box corollary">
+      <strong>מסקנה: P₃ עבור f₇</strong>
+      הפולינום <em>7m³+14m²+7m+1</em> מייצג אינסוף <em>P₃</em>-מספרים.
+    </div>
+
+    <div class="thm-box remark">
+      <strong>הערה: מחסום הזוגיות</strong>
+      משפט P₂ הוא התוצאה החזקה ביותר האפשרית בשיטות מסנן קומבינטוריות לפולינום חד-משתני
+      ריבועי. המכשול להוכחת P₁ (אינסוף ראשוניים) הוא <em>בעיית הזוגיות</em>:
+      מסננים קומבינטוריים אינם מסוגלים להבחין בין מספרים עם מספר אי-זוגי לעומת זוגי של גורמים ראשוניים.
+    </div>
+  </section>
+
+  <!-- SECTION 7: Overlap -->
+  <section id="overlap">
+    <h2>7. סופיות החפיפה וזרות</h2>
+
+    <div class="thm-box theorem">
+      <strong>משפט (סופיות החפיפה)</strong>
+      לכל שני ראשוניים אי-זוגיים שונים <em>P₁, P₂ ≥ 5</em>, מספר השלמים שנמצאים בטווח
+      של גם <em>f<sub>P₁</sub></em> וגם <em>f<sub>P₂</sub></em> הוא סופי.
+    </div>
+
+    <p>
+      עבור <em>{P₁, P₂} = {5, 7}</em>: המשוואה <em>f₅(k) = f₇(j)</em> מצטמצמת לעקומה
+      אליפטית של גנוס 1, ולכן ממשפט זיגל יש רק סכום סופי של פתרונות שלמים.
+      עבור זוגות עם <em>P ≥ 11</em>: הגנוס הוא ≥ 2, ומשפט פאלטינגס נותן סופיות.
+    </p>
+
+    <div class="highlight">
+      <strong>החפיפה היחידה הידועה:</strong> <em>p = 6301 = f₅(35) = f₇(9)</em>.
+      לכל הזוגות האחרים שנבדקו (<em>|m| ≤ 5000</em>) — אין חפיפה.
+    </div>
+
+    <div class="thm-box theorem">
+      <strong>משפט (זרות לקלטים ראשוניים)</strong>
+      לכל שני ראשוניים <em>P₁ ≠ P₂</em> ולכל ראשוניים <em>m₁, m₂ ≥ 2</em>:
+      <div class="math">f<sub>P₁</sub>(m₁) ≠ f<sub>P₂</sub>(m₂)</div>
+    </div>
+    <p>
+      ההוכחה משלבת ניתוח חלוקה (המסתמך על <em>f<sub>P</sub>(m) ≡ 1 (mod P)</em>
+      ועל <em>P·m·(m+1) | f<sub>P</sub>(m)−1</em>) עם ניתוח מונוטוניות עבור קלטים שווים.
+    </p>
+  </section>
+
+  <!-- SECTION 8: Immunity -->
+  <section id="immunity">
+    <h2>8. חסינות משולבת של המשפחה</h2>
+
+    <div class="thm-box theorem">
+      <strong>משפט (חסינות משולבת)</strong>
+      עבור שבעת הפולינומים <em>{f<sub>P</sub> : P ∈ {5, 7, 11, 13, 17, 19, 23}}</em>
+      ולכל ראשוני <em>q ≤ 500</em>, לפחות אחד מהפולינומים אין לו שורש מודולו <em>q</em>.
+    </div>
+
+    <p>
+      <em>הוכחה:</em> ראשוני <em>q</em> יכול לחמוק מכל שבעת הפולינומים רק אם
+      <em>q ≡ ±1 (mod P)</em> לכל <em>P ∈ {5,7,11,13,17,19,23}</em> בו-זמנית.
+      על פי משפט השאריות הסיני, סיווגים כאלה נמצאים בשיעור
+      <em>128 / lcm(5,7,11,13,17,19,23) = 128 / 37,182,145 ≈ 3.4×10⁻⁶</em>.
+      בדיקה חישובית מאשרת שאין ראשוני מסוג זה מתחת ל-500.
+    </p>
+
+    <div class="thm-box remark">
+      <strong>הערה: כיסוי אסימפטוטי</strong>
+      הצפיפות של ראשוניים שאינם חסינים לאף איבר במשפחה שואפת לאפס:
+      <div class="math">δ(k) = ∏<sub>i=1</sub><sup>k</sup> (2/P<sub>i</sub>) → 0 כאשר k → ∞</div>
+    </div>
+  </section>
+
+  <!-- SECTION 9: Arithmetic -->
+  <section id="arithmetic">
+    <h2>9. המבנה החשבוני של f₃</h2>
+    <p>
+      הפולינום הלינארי <em>f₃(m) = 3m+1</em> מציג מבנה כפלי מלא.
+      נסמן <em>f₃⁺(m) = 3m+1</em> ו-<em>f₃⁻(m) = 3m−1</em>:
+    </p>
+    <div class="math">
+      f₃⁺(a)·f₃⁺(b) = f₃⁺(3ab+a+b) <br>
+      f₃⁻(a)·f₃⁻(b) = f₃⁺(3ab−a−b) <br>
+      f₃⁺(a)·f₃⁻(b) = f₃⁻(3ab+b−a)
+    </div>
+
+    <div class="thm-box corollary">
+      <strong>קריטריון ראשוניות</strong>
+      <em>3m+1</em> ראשוני אם ורק אם <em>m</em> אינו ניתן להצגה כ-<em>3ab+a+b</em>
+      או כ-<em>3ab−a−b</em> עבור <em>a, b ≥ 1</em> כלשהם.
+    </div>
+
+    <div class="thm-box theorem">
+      <strong>משפט הסימטריה וראשוניים תאומים</strong>
+      כל פולינום <em>f<sub>P</sub></em> מקיים <em>f<sub>P</sub>(m) = f<sub>P</sub>(−m−1)</em>.
+      עבור <em>f₃</em>: הזוג <em>(3m−1, 3m+1)</em> הוא זוג ראשוניים תאומים אם ורק אם שניהם ראשוניים.
+      כל ראשוניים תאומים <em>(p, p+2)</em> עם <em>p &gt; 3</em> מקיימים <em>p ≡ 2 (mod 3)</em> —
+      תנאי הכרחי אך לא מחולל.
+    </div>
+  </section>
+
+  <!-- SECTION 10: Computational -->
+  <section id="computational">
+    <h2>10. ראיות חישוביות</h2>
+
+    <h3>שיעורי ראשוניות</h3>
+    <p>עבור <em>m ∈ [−100, 100]</em>:</p>
+    <div class="highlight">
+      <strong>f₅:</strong> 48.8% ראשוניים &nbsp;|&nbsp;
+      <strong>f₇:</strong> 37.8% &nbsp;|&nbsp;
+      <strong>f₃:</strong> 30.3% (עבור m זוגי)<br>
+      להשוואה: פולינום אוילר <em>n²+n+41</em>: 47.5%
+    </div>
+
+    <h3>כיסוי פרוגרסיבי (168 ראשוניים m ≤ 1000)</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>פולינומים בשימוש</th><th>מכוסים חדשים</th><th>מצטבר</th><th>שיעור</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>f₅</td><td>102</td><td>102/168</td><td>60.7%</td></tr>
+          <tr><td>+ f₇</td><td>29</td><td>131/168</td><td>78.0%</td></tr>
+          <tr><td>+ f₁₁</td><td>13</td><td>144/168</td><td>85.7%</td></tr>
+          <tr><td>+ f₁₃</td><td>8</td><td>152/168</td><td>90.5%</td></tr>
+          <tr><td>+ f₁₇</td><td>3</td><td>155/168</td><td>92.3%</td></tr>
+          <tr><td>+ f₁₉</td><td>5</td><td>160/168</td><td>95.2%</td></tr>
+          <tr><td>+ f₉₅₃</td><td>1</td><td>168/168</td><td>100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>הראשוני המסרב: 881</h3>
+    <p>
+      הראשוני <em>m = 881</em> עמיד לכל <em>f<sub>P</sub></em> עם <em>P ≤ 97</em>.
+      רק <em>f₉₅₃(881)</em> מצליח — ומייצר ראשוני בן 1,411 ספרות.
+      ראשונים עמידים נוספים בין 1001 ל-5000: 1471, 2293, 2879, 3917, 4243, 4451, 4649, 4673.
+    </p>
+  </section>
+
+  <!-- SECTION 11: Open problems -->
+  <section id="open">
+    <h2>11. מחסום הזוגיות ובעיות פתוחות</h2>
+    <p>
+      הגישות הידועות לעקיפת מחסום הזוגיות (פרידלנדר–אייוואניץ עבור <em>x²+y⁴</em>,
+      הית'-בראון עבור <em>x³+2y³</em>) מנצלות שתי משתנות. אין פולינום חד-משתני
+      ממעלה ≥ 2 שהוכח לייצג אינסוף ראשוניים.
+    </p>
+
+    <h3>בעיות פתוחות</h3>
+    <ol class="results">
+      <li><strong>השערת אפס-חפיפה:</strong> האם זרות מלאה מתקיימת לכל קלטים שלמים (לא רק ראשוניים)?</li>
+      <li><strong>מאפיין ראשוניים עמידים:</strong> מה מייחד את 881, 1471, 2293, ... ?</li>
+      <li><strong>ממוצע על המשפחה:</strong> האם ממוצע מסוג בומבייירי–וינוגרדוב על מספר <em>f<sub>P</sub></em> ייתן תוצאות חזקות יותר?</li>
+      <li><strong>חסמי P<sub>k</sub> אחידים:</strong> להוכיח <em>P<sub>k</sub></em> עבור כל <em>f<sub>P</sub></em> ממעלה <em>(P−1)/2</em>.</li>
+      <li><strong>הרחבה לשלמים גאוסיאנים:</strong> המשפחה מתרחבת לקלטים מרוכבים <em>m = a+bi</em>; חישובים ראשוניים מצביעים על צפיפות גבוהה, אך הניתוח הפורמלי פתוח.</li>
+    </ol>
+  </section>
+
+  <!-- References -->
+  <section id="refs" class="refs">
+    <h2>ביבליוגרפיה</h2>
+    <ol>
+      <li>V. Bunyakovsky, Sur les diviseurs numériques invariables..., Mém. Acad. Imp. Sci. St. Pétersbourg (1857).</li>
+      <li>H. Iwaniec, Almost-primes represented by quadratic polynomials, Invent. Math. 47 (1978) 171–188.</li>
+      <li>H. Halberstam, H.-E. Richert, <em>Sieve Methods</em>, Academic Press, 1974.</li>
+      <li>P.T. Bateman, R.A. Horn, A heuristic asymptotic formula concerning the distribution of prime numbers, Math. Comp. 16 (1962) 363–367.</li>
+      <li>J. Friedlander, H. Iwaniec, The polynomial X²+Y⁴ captures its primes, Ann. of Math. 148 (1998) 945–1040.</li>
+      <li>D.R. Heath-Brown, Primes represented by x³+2y³, Acta Math. 186 (2001) 1–84.</li>
+      <li>J. Maynard, Small gaps between primes, Ann. of Math. 181 (2015) 383–413.</li>
+      <li>J. Friedlander, H. Iwaniec, <em>Opera de Cribro</em>, AMS, 2010.</li>
+      <li>A. Weil, On some exponential sums, Proc. Nat. Acad. Sci. 34 (1948) 204–207.</li>
+      <li>C.L. Siegel, Über einige Anwendungen diophantischer Approximationen, 1929.</li>
+      <li>G. Faltings, Endlichkeitssätze für abelsche Varietäten über Zahlkörpern, Invent. Math. 73 (1983) 349–366.</li>
+      <li>R. Lidl, G.L. Mullen, G. Turnwald, <em>Dickson Polynomials</em>, Longman, 1993.</li>
+    </ol>
+  </section>
+
+</div>
+
+<footer>
+  תרגום לעברית של: <em>Almost-Prime Values and Sieve-Theoretic Properties of a Parametric Family of Dickson-Type Polynomials</em>
+  &nbsp;|&nbsp; מאת: איברהים אבו ג'פר &nbsp;|&nbsp; תרגום: Claude (Anthropic)
+  <br>כל התוצאות המתמטיות והפרשנויות הן של המחבר המקורי.
+</footer>
+
+
+
+</body></html>

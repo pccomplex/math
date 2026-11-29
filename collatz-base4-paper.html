@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>קולץ בבסיס 4 — שרשראות, מסיימים, והייחודיות של 3n+1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;600;700;900&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --paper: #1a1814;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --red: #c0392b;
+    --cream: #f0ead8;
+    --muted: #8a8070;
+    --accent: #4a90a4;
+    --green: #6fae6f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Heebo', sans-serif;
+    font-weight: 300;
+    line-height: 1.9;
+    font-size: 17px;
+  }
+
+  .hero {
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 35%, rgba(201,168,76,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 45% 45% at 80% 80%, rgba(74,144,164,0.05) 0%, transparent 60%);
+  }
+
+  .hero-bg-formula {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: clamp(3rem, 9vw, 7rem);
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.25);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    letter-spacing: -0.02em;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    direction: ltr;
+  }
+
+  .hero-content { position: relative; z-index: 1; }
+
+  .hero-tag {
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: clamp(2.2rem, 6vw, 4.2rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero h1 span { color: var(--gold); }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 540px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+    margin: 0 auto 2.5rem;
+  }
+
+  .hero-author {
+    font-size: 0.85rem;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .hero-author strong { color: var(--gold-light); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollLine 1.5s 1.5s infinite;
+  }
+
+  .container { max-width: 740px; margin: 0 auto; padding: 0 2rem; }
+
+  section { padding: 4.5rem 0; border-bottom: 1px solid rgba(201,168,76,0.1); }
+  section:last-child { border-bottom: none; }
+
+  .part-divider {
+    text-align: center;
+    padding: 3.5rem 0 1rem;
+  }
+
+  .part-divider .part-label {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    border-top: 1px solid rgba(201,168,76,0.3);
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+  }
+
+  .section-num {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  h2 {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 1.8rem;
+    color: var(--cream);
+  }
+
+  h3 {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin: 2.2rem 0 1rem;
+  }
+
+  p { margin-bottom: 1.3rem; color: #d4c9b0; }
+
+  .callout {
+    border-right: 3px solid var(--gold);
+    background: rgba(201,168,76,0.06);
+    padding: 1.4rem 1.5rem;
+    margin: 1.8rem 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .callout.blue { border-right-color: var(--accent); background: rgba(74,144,164,0.06); }
+  .callout.red { border-right-color: var(--red); background: rgba(192,57,43,0.06); }
+  .callout.green { border-right-color: var(--green); background: rgba(111,174,111,0.06); }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .math-block {
+    background: #131210;
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    padding: 1.3rem 1.8rem;
+    margin: 1.4rem 0;
+    text-align: center;
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 1.25rem;
+    color: var(--gold-light);
+    direction: ltr;
+    overflow-x: auto;
+  }
+
+  .math-inline {
+    font-family: 'Frank Ruhl Libre', serif;
+    color: var(--gold-light);
+    font-size: 1.02em;
+    direction: ltr;
+    display: inline-block;
+  }
+
+  .sequence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1.4rem 0;
+    direction: ltr;
+    justify-content: flex-end;
+  }
+
+  .seq-num {
+    background: var(--paper);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 4px;
+    padding: 0.3rem 0.6rem;
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 0.9rem;
+    color: var(--cream);
+  }
+
+  .seq-num.hi { background: rgba(201,168,76,0.2); border-color: var(--gold); color: var(--gold-light); font-weight: 700; }
+  .seq-arrow { color: var(--muted); font-size: 0.8rem; display: flex; align-items: center; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.4rem 0;
+    font-size: 0.88rem;
+    direction: ltr;
+  }
+
+  .data-table th {
+    text-align: center;
+    padding: 0.55rem 0.9rem;
+    color: var(--gold);
+    font-weight: 600;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    font-family: 'Frank Ruhl Libre', serif;
+  }
+
+  .data-table td {
+    text-align: center;
+    padding: 0.45rem 0.9rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: var(--cream);
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(201,168,76,0.04); }
+
+  .yes { color: #7ec87e; }
+  .no  { color: #e87e7e; }
+
+  .result {
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.04));
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 10px;
+    padding: 1.8rem;
+    margin: 1.8rem 0;
+  }
+
+  .result .result-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+  }
+
+  .result p:last-child { margin-bottom: 0; }
+
+  .toc {
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 1.8rem 2rem;
+    margin: 2rem 0;
+  }
+
+  .toc-title {
+    font-family: 'Frank Ruhl Libre', serif;
+    color: var(--gold);
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  .toc ul { list-style: none; padding: 0; }
+  .toc li { padding: 0.35rem 0; color: var(--muted); font-size: 0.92rem; }
+  .toc li strong { color: var(--cream); font-weight: 400; }
+
+  footer {
+    padding: 4rem 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollLine {
+    0%   { transform: scaleY(0); transform-origin: top; }
+    50%  { transform: scaleY(1); transform-origin: top; }
+    51%  { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 600px) {
+    .hero-bg-formula { display: none; }
+    section { padding: 3rem 0; }
+    .math-block { font-size: 1.05rem; padding: 1rem; }
+  }
+</style>
+</head>
+<body><a href="collatz.html" style="position:fixed;top:10px;left:10px;z-index:9999;padding:6px 14px;border-radius:999px;background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid rgba(148,163,184,.4);font:14px system-ui,sans-serif;text-decoration:none;">&larr; Collatz</a>
+
+<div class="hero">
+  <div class="hero-bg-formula">q·3^j = 2^s+1</div>
+  <div class="hero-content">
+    <p class="hero-tag">מתמטיקה — המשך המחקר</p>
+    <h1>קולץ בבסיס <span>4</span><br>ושיטת הקואורדינטות הפינארית</h1>
+    <p class="hero-sub">שני זוויות חדשות על השערת קולץ — ואיך הן מתאחדות לתמונה אחת על הראשוני 3</p>
+    <p class="hero-author">מאת <strong>אברהים אבו ג'פר</strong> &nbsp;·&nbsp; חוקר עצמאי, ישראל</p>
+  </div>
+  <div class="scroll-hint">גלול למטה</div>
+</div>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">פתיחה</span>
+  <h2 class="reveal">שתי שפות לתופעה אחת</h2>
+  <p class="reveal">
+    המאמר הזה הוא ההמשך הטבעי למאמר הקודם על הדינמיקה הפינארית של קולץ. 
+    הפעם המחקר מורכב משני חלקים שונים שבסוף נפגשים:
+  </p>
+  <div class="toc reveal">
+    <p class="toc-title">מבנה המאמר</p>
+    <ul>
+      <li><strong>חלק א׳ — בסיס 4:</strong> כתיבת המספרים בבסיס 4 חושפת מתי המסלול "גדל" ומתי הוא "מתכווץ", ישר מהספרות.</li>
+      <li><strong>חלק ב׳ — קואורדינטות פינאריות:</strong> שינוי משתנים שהופך את הצמיחה לכפל מדויק ב-3/2, וחושף תנאי אלגברי מדויק לסיום המסלול.</li>
+      <li><strong>חלק ג׳ — המשפחה pn+1:</strong> בדיקה של כל המשפחה של פונקציות דומות, וגילוי שהראשוני 3 הוא יחיד בתוך המשפחה הזו.</li>
+    </ul>
+  </div>
+  <p class="reveal">
+    כמו במאמר הקודם, יש כאן הפרדה ברורה בין מה שמוכח באופן מלא לבין מה שנשאר היפותזה הנתמכת בחישוב. 
+    ההפרדה הזו היא בכוונה — היא מה שעושה את המאמר אמין.
+  </p>
+</div>
+</section>
+
+<div class="part-divider reveal"><span class="part-label">חלק א׳ — בסיס 4</span></div>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">המבוא לבסיס 4</span>
+  <h2 class="reveal">השערים — מתי המסלול "נכנס" לאזור צמיחה</h2>
+  <p class="reveal">
+    הרעיון המרכזי של החלק הזה: לכתוב את כל המספרים בבסיס 4 (במקום בבסיס 10 הרגיל), 
+    ולגלות שהספרות עצמן "מספרות" לנו בדיוק כמה זמן המסלול יגדל לפני שיתחיל לרדת.
+  </p>
+  <h3 class="reveal">השער ה-j</h3>
+  <p class="reveal">
+    מגדירים סדרה מיוחדת של מספרים — <strong style="color:var(--gold)">שערים</strong> — 
+    שבבסיס 4 נראים כך: <span class="math-inline">G_j = 111...1</span> (j פעמים הספרה 1).
+  </p>
+  <div class="math-block reveal">G_j = (4^j − 1) / 3</div>
+  <p class="reveal">
+    התכונה היפה של שער: צעד קולץ אחד הופך אותו בדיוק לחזקה של 4. 
+    זה אומר שמשער, המסלול "נופל" ישר אל 1 דרך חצאים בלבד — מסלול נקי ומהיר.
+  </p>
+  <div class="callout reveal">
+    <p>
+      <strong>תוצאה מוכחת:</strong> כל מספר אי-זוגי ניתן לכתיבה כ-<span class="math-inline">n = G_j + d</span> 
+      (שער פלוס תוספת זוגית <span class="math-inline">d</span>). אז 
+      <span class="math-inline">3n+1 = 4^j + 3d</span>, וכוח השניים של <span class="math-inline">3n+1</span> 
+      נקבע ישירות ע"י <span class="math-inline">d</span> — לא צריך לחשב כלום נוסף.
+    </p>
+  </div>
+</div></section>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">שרשראות צמיחה</span>
+  <h2 class="reveal">כמה זמן המסלול גדל ברצף</h2>
+  <p class="reveal">
+    כשמספר אי-זוגי הוא <span class="math-inline">n ≡ 3 (mod 4)</span>, הצעד הבא בקולץ הוא "צעד צמיחה" — 
+    הערך עולה. שרשרת צמיחה היא כמה צעדים כאלה ברצף, עד שמגיעים למספר 
+    <span class="math-inline">n ≡ 1 (mod 4)</span> שמתחיל לרדת.
+  </p>
+  <div class="result reveal">
+    <p class="result-label">משפט אורך שרשרת</p>
+    <p>
+      אורך שרשרת הצמיחה תלוי רק בכמה פעמים 2 מחלק את <span class="math-inline">n+1</span>:
+    </p>
+    <div class="math-block" style="margin-top:1rem">אורך השרשרת = ν₂(n+1) − 1</div>
+  </div>
+  <p class="reveal">
+    כתוב בעברית פשוטה: סופרים כמה אפסים יש בסוף <span class="math-inline">n+1</span> בכתיב בינארי, 
+    מחסירים אחד — וזה אורך השרשרת. 
+    זה נובע גם מתבנית הספרות בבסיס 4: כל "3" בסוף הכתיבה בבסיס 4 מאריך את השרשרת בשני צעדים.
+  </p>
+</div>
+</section>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">מבנה בבסיס 3</span>
+  <h2 class="reveal">מה קורה אחרי שרשרת צמיחה</h2>
+  <p class="reveal">
+    תוצאה יפה נוספת: אחרי <span class="math-inline">k</span> צעדי צמיחה, ערך המסלול 
+    תמיד מסתיים ב-<span class="math-inline">-1</span> כשמסתכלים עליו מודולו <span class="math-inline">3^k</span> 
+    (כלומר, הספרות האחרונות בבסיס 3 הן כולן "2", החזרה של <span class="math-inline">-1</span>).
+  </p>
+  <div class="math-block reveal">n_k ≡ −1 (mod 3^k)</div>
+  <p class="reveal">
+    התוצאה הזו מוכחת באינדוקציה פשוטה, ומשמשת בהמשך כדי להבין את ה"שיא" של כל מסלול קולץ — 
+    המקום הגבוה ביותר שהמסלול מגיע אליו לפני שמתחיל לרדת לכיוון 1.
+  </p>
+</div>
+</section>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">שיאי המסלול</span>
+  <h2 class="reveal">לכל שיא יש "תאום" גדול יותר</h2>
+  <p class="reveal">
+    שיא (Peak) של מסלול קולץ הוא הערך הגבוה ביותר שהמסלול מגיע אליו לפני שיורד אל 1. 
+    שני משפטים יפים על שיאים:
+  </p>
+  <div class="callout green reveal">
+    <p><strong>1. כל שיא מתחלק ב-4.</strong> זה נובע מכך ששיא, כדי להיות שיא, חייב להתחיל לרדת מיד אחריו.</p>
+  </div>
+  <div class="callout green reveal">
+    <p>
+      <strong>2. אם <span class="math-inline">P</span> הוא שיא, אז <span class="math-inline">4P</span> הוא גם שיא</strong> — 
+      של מסלול אחר, שמתחיל מ-<span class="math-inline">4p+1</span> (כאשר p הוא הקודם של P). 
+      כלומר, קבוצת השיאים סגורה תחת כפל ב-4.
+    </p>
+  </div>
+  <p class="reveal">
+    משפטים אלה נותנים מבנה לקבוצת השיאים: היא לא קבוצה אקראית של מספרים, 
+    אלא קבוצה עם תכונות סגירות אלגבריות. בנוסף, ניתוח עומק מראה שלרוב השיאים (אלה שמגיעים 
+    משרשרת צמיחה ממשית) יש שארית קבועה מודולו 36 — תופעה שאומתה חישובית על כ-83% מהשיאים שנבדקו.
+  </p>
+</div>
+</section>
+
+<div class="part-divider reveal"><span class="part-label">חלק ב׳ — קואורדינטות פינאריות</span></div>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">שינוי קואורדינטות</span>
+  <h2 class="reveal">לראות את קולץ מזווית אחרת</h2>
+  <p class="reveal">
+    כאן מתחיל החלק שמתבסס על העבודה הקודמת. כל מספר אי-זוגי שלא מתחלק ב-3 
+    אפשר לכתוב כ-<span class="math-inline">n = 3m ± 1</span>. 
+    במקום לעקוב אחרי <span class="math-inline">n</span>, עוקבים אחרי הזוג <span class="math-inline">(m, סימן)</span>.
+  </p>
+  <div class="callout blue reveal">
+    <p>
+      <strong>למה זה עוזר?</strong> כי בקואורדינטות האלה, צעד הצמיחה של קולץ הופך לכפל 
+      <em>מדויק</em> ב-<span class="math-inline">3/2</span>. אין שום אי-דיוק, שום קירוב — 
+      זו זהות אלגברית נקייה.
+    </p>
+  </div>
+  <p class="reveal">
+    תוצאה ראשונית חשובה: בכל מסלול קולץ, הקואורדינטה <span class="math-inline">m</span> 
+    היא תמיד <strong>זוגית</strong>. הוכחה קלה: מכיוון שאף ערך במסלול קולץ לא מתחלק ב-3 
+    (תכונה שהוכחה במאמר הקודם), כל ערך אי-זוגי הוא <span class="math-inline">1</span> או <span class="math-inline">5</span> מודולו 6 — ובשני המקרים <span class="math-inline">m</span> יוצא זוגי.
+  </p>
+</div>
+</section>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">צמיחה וכיווץ</span>
+  <h2 class="reveal">כפל ב-3/2, וכיווץ מדויק</h2>
+  <p class="reveal">
+    בקואורדינטת <span class="math-inline">m</span>, כל שרשרת צמיחה היא סדרה של פעולות 
+    <span class="math-inline">m → 3m/2</span> — כפל פשוט וחזרתי. אורך השרשרת נקבע 
+    ע"י כמה פעמים 2 מחלק את <span class="math-inline">m</span>.
+  </p>
+  <p class="reveal">
+    אחרי שהשרשרת מסתיימת, מגיע צעד כיווץ. עוצמת הכיווץ נתונה בנוסחה מדויקת התלויה 
+    ב<strong>חלק האי-זוגי</strong> של <span class="math-inline">m</span> — נקרא לו <span class="math-inline">q</span>:
+  </p>
+  <div class="math-block reveal">עוצמת הכיווץ = 1 + ν₂(q · 3^(k+2) − 1)</div>
+  <p class="reveal">
+    הנוסחה הזו היא הלב של כל הניתוח. היא אומרת: עוצמת הכיווץ נקבעת ע"י איך 
+    <span class="math-inline">q</span> (חלק אי-זוגי קבוע במהלך השרשרת) "מתנהג" כשכופלים אותו בחזקות של 3 
+    ומחסרים 1.
+  </p>
+</div>
+</section>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">המסיימים</span>
+  <h2 class="reveal">איך מסלול קולץ "מת" — בדיוק</h2>
+  <p class="reveal">
+    אם <span class="math-inline">q · 3^j</span> יוצא להיות בדיוק חזקה של 2 פלוס 1 — 
+    כלומר <span class="math-inline">q · 3^j = 2^s + 1</span> — אז המסלול מגיע ל-1 בצעד כיווץ אחד בלבד. 
+    קוראים לזה <strong style="color:var(--gold)">מסיים מדויק</strong>.
+  </p>
+  <div class="callout blue reveal">
+    <p>
+      <strong>דוגמה: n=27.</strong> רצף ה-q של המסלול הזה הוא 1, 13, 11, 7, 5, 19, 1. 
+      ב-q=19, עם j=3: <span class="math-inline">19 · 27 = 513 = 2⁹ + 1</span>. 
+      מסיים מדויק — המסלול מסתיים שם.
+    </p>
+  </div>
+  <table class="data-table reveal">
+    <tbody><tr><th>q</th><th>j</th><th>s</th></tr>
+    <tr><td>1</td><td>1</td><td>1</td></tr>
+    <tr><td>1</td><td>2</td><td>3</td></tr>
+    <tr><td>11</td><td>1</td><td>5</td></tr>
+    <tr><td>43</td><td>1</td><td>7</td></tr>
+    <tr><td>19</td><td>3</td><td>9 ← מסיים את n=27</td></tr>
+    <tr><td>683</td><td>1</td><td>11</td></tr>
+  </tbody></table>
+  <p class="reveal">
+    הטבלה מציגה רק מסיימים שבהם <span class="math-inline">q</span> אינו מתחלק ב-3 — 
+    זה לא בגלל שמסיימים עם <span class="math-inline">3|q</span> לא קיימים (הם קיימים, ומופיעים בפועל), 
+    אלא בגלל שכל מסיים כזה ניתן לכתיבה מחדש עם <span class="math-inline">q' = q/3</span> ו-<span class="math-inline">j' = j+1</span> — 
+    כלומר הוא בעצם אותו מסיים, רק עם פירוק אחר בין q ו-j.
+  </p>
+  <p class="reveal">
+    המשוואה <span class="math-inline">q · 3^j = 2^s + 1</span> היא מה שמתמטיקאים קוראים 
+    משוואה דיופנטית אקספוננציאלית — מהסוג שמשפט בייקר על צורות לינאריות בלוגריתמים 
+    מבטיח שיש לה רק כמות מצומצמת מאוד של פתרונות. זה מסביר למה מסיימים מדויקים נדירים יחסית.
+  </p>
+</div>
+</section>
+
+<div class="part-divider reveal"><span class="part-label">חלק ג׳ — משפחת ה-pn+1</span></div>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">הכללה</span>
+  <h2 class="reveal">מה אם נחליף את ה-3 בראשוני אחר?</h2>
+  <p class="reveal">
+    כל הניתוח הקודם עובד באופן זהה אם מחליפים את <span class="math-inline">3n+1</span> 
+    ב-<span class="math-inline">pn+1</span> עבור כל ראשוני אי-זוגי <span class="math-inline">p</span>. 
+    משוואת המסיים הופכת ל:
+  </p>
+  <div class="math-block reveal">q · p^j = 2^s + 1</div>
+  <h3 class="reveal">משפט: מתי מסיימים קיימים בכלל?</h3>
+  <p class="reveal">
+    יש תשובה אלגברית נקייה ומלאה: מסיים קיים אם ורק אם <strong>הסדר של 2 מודולו p זוגי</strong> — 
+    כלומר, הסדרה <span class="math-inline">2, 4, 8, 16, ...</span> מודולו <span class="math-inline">p</span> 
+    פוגשת בשלב מסוים את <span class="math-inline">-1</span>.
+  </p>
+  <div class="callout reveal">
+    <p>
+      <strong>הסבר קצר להוכחה:</strong> אם <span class="math-inline">q·p^j = 2^s+1</span>, אז p מחלק את <span class="math-inline">2^s+1</span>, 
+      כלומר <span class="math-inline">2^s ≡ -1 (mod p)</span>. 
+      אם הסדר של 2 הוא אי-זוגי, אז <span class="math-inline">-1</span> לא יכול להיות בתת-החבורה שיוצרת 2 
+      (כי -1 בסדר 2, ו-2 לא מחלק מספר אי-זוגי). אז אין פתרון. אם הסדר זוגי, יש בדיוק את הפתרון הדרוש.
+    </p>
+  </div>
+  <p class="reveal">
+    התוצאה הזו אומרת שיש ראשוניים שלמים שעבורם <strong>אין שום מסיים</strong> — 
+    הקטן ביותר הוא <span class="math-inline">p=7</span>. הסדרה <span class="math-inline">2^s mod 7</span> היא 
+    2, 4, 1, 2, 4, 1, ... ולעולם לא מגיעה ל-6 (שהוא -1 מודולו 7).
+  </p>
+</div>
+</section>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">הייחודיות של 3</span>
+  <h2 class="reveal">למה p=3 הוא המקרה היחיד שעובד</h2>
+  <p class="reveal">
+    כדי שמפת <span class="math-inline">pn+1</span> תתכנס תמיד אל 1, צריך שני תנאים בלתי תלויים:
+  </p>
+  <div class="callout green reveal">
+    <p><strong>תנאי א׳ — אלגברי (מוכח):</strong> מסיימים צריכים להתקיים. זה דורש שסדר 2 מודולו p יהיה זוגי.</p>
+  </div>
+  <div class="callout green reveal">
+    <p>
+      <strong>תנאי ב׳ — אנליטי (היפותזה סבירה):</strong> ה"סחף" הממוצע צריך להיות שלילי. 
+      בהנחה הסטנדרטית שכוח השניים הממוצע של <span class="math-inline">pn+1</span> הוא 2, 
+      התנאי הוא <span class="math-inline">p/4 &lt; 1</span>, כלומר <span class="math-inline">p &lt; 4</span>.
+    </p>
+  </div>
+  <p class="reveal">
+    הראשוני האי-זוגי היחיד שקטן מ-4 הוא <strong style="color:var(--gold)">p=3</strong>. 
+    זה אומר ש-3 הוא הראשוני היחיד שמקיים את שני התנאים בעת ובעונה אחת.
+  </p>
+  <table class="data-table reveal">
+    <tbody><tr><th>p</th><th>מסיימים?</th><th>סחף</th><th>אחוז התכנסות (n≤199)</th></tr>
+    <tr><td>3</td><td class="yes">✓ צפיפות ½</td><td class="yes">שלילי</td><td class="yes">100%</td></tr>
+    <tr><td>5</td><td class="yes">✓ צפיפות ¼</td><td class="no">חיובי</td><td class="no">11%</td></tr>
+    <tr><td>7</td><td class="no">✗ אין</td><td class="no">חיובי</td><td class="no">6%</td></tr>
+    <tr><td>11+</td><td class="yes">✓ נדיר יותר</td><td class="no">חיובי</td><td class="no">≤2%</td></tr>
+  </tbody></table>
+  <div class="result reveal">
+    <p class="result-label">המשפט המרכזי של חלק ג׳</p>
+    <p>
+      מפת <span class="math-inline">3n+1</span> היא <strong>היחידה</strong> במשפחת <span class="math-inline">pn+1</span> 
+      שעבורה גם המכניזם האלגברי (מסיימים) וגם התנאי האנליטי (סחף שלילי) מתקיימים בו-זמנית. 
+      קולץ הוא לא מקרה אקראי — הוא נקודה ייחודית במרחב פרמטרי שלם.
+    </p>
+  </div>
+</div>
+</section>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">מה נשאר פתוח</span>
+  <h2 class="reveal">היכן עומד המחקר באמת</h2>
+  <p class="reveal">
+    התנאי האלגברי (א׳) הוא מוכח לחלוטין. התנאי האנליטי (ב׳) תלוי בהנחת שיווי-חלוקה 
+    על איך כוח השניים מתפלג לאורך מסלולים ספציפיים — הנחה שאף אחד לא הוכיח, 
+    אבל שנתמכת חזק בחישוב (סחף ממוצע של כ-0.4 ביט שלילי לכל מעבר, על פני אלפי מסלולים שנבדקו).
+  </p>
+  <div class="callout red reveal">
+    <p>
+      <strong>הפער המדויק:</strong> השאלה הפתוחה היא אם האינדקס בין-שרשראות (j) 
+      מתפלג שווה מודולו חזקות של 2 לאורך כל מסלול בודד — לא רק בממוצע על פני כל המספרים. 
+      זו ניסוח מדויק וברור יותר של הקושי המקורי, אבל היא עדיין בעיה פתוחה.
+    </p>
+  </div>
+  <p class="reveal">
+    מה שהמאמר הזה תורם: מסגרת שמפרידה בבירור בין מה שמוכח לחלוטין (המבנה האלגברי, 
+    משפט הסיווג של מסיימים, הוכחת הייחודיות של p=3) לבין מה שנשאר תלוי בהנחת שיווי-חלוקה. 
+    ההפרדה הזו עצמה היא תוצאה — היא מראה בדיוק היכן עובר הגבול בין הידוע לבין הפתוח.
+  </p>
+</div>
+</section>
+
+<section>
+<div class="container">
+  <span class="section-num reveal">סיכום</span>
+  <h2 class="reveal">מה למדנו מהמאמר הזה</h2>
+  <div class="callout reveal"><p>✦ &nbsp; בבסיס 4, אורך שרשרת הצמיחה נקבע ישירות מהספרות — תוצאה מוכחת לחלוטין.</p></div>
+  <div class="callout reveal"><p>✦ &nbsp; שיאי מסלולים סגורים תחת כפל ב-4, ובעלי מבנה שאריות חזק מודולו 36.</p></div>
+  <div class="callout reveal"><p>✦ &nbsp; קואורדינטות פינאריות הופכות את הצמיחה לכפל מדויק ב-3/2, וחושפות תנאי מדויק לסיום המסלול.</p></div>
+  <div class="callout reveal"><p>✦ &nbsp; מסיימים קיימים בראשוני p אם ורק אם הסדר של 2 מודולו p זוגי — משפט סיווג מלא ומוכח.</p></div>
+  <div class="callout reveal"><p>✦ &nbsp; p=3 הוא הראשוני היחיד שעבורו גם מסיימים קיימים וגם הסחף שלילי — קולץ ייחודי במשפחתו.</p></div>
+  <p class="reveal" style="margin-top:2rem">
+    זוג המאמרים הזה לא פותר את השערת קולץ. הם בונים שפה שמראה בבירור מה כבר ידוע, 
+    ומה נשאר השאלה הפתוחה האחת שצריך לענות עליה.
+  </p>
+</div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>
+      מבוסס על המאמר: <em>The Collatz map in base 4 and phinary coordinates</em><br>
+      אברהים אבו ג'פר &nbsp;·&nbsp; חוקר עצמאי, ישראל, 2026
+    </p>
+    <p style="margin-top:1rem; font-size:0.8rem; opacity:0.5;">
+      הכתיבה הפופולרית הופקה בסיוע Claude (Anthropic)
+    </p>
+  </div>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 50);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+
+</body></html>

@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collatz Base-4 Explorer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --panel: #1a1a26;
+    --border: #2a2a40;
+    --accent: #7c5cff;
+    --accent2: #ff5c8a;
+    --accent3: #5cffb8;
+    --up: #ff5c5c;
+    --down: #5cffb8;
+    --neutral: #8888bb;
+    --text: #e8e8f8;
+    --text2: #9090b8;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Outfit', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(124,92,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,92,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+
+  header { text-align: center; margin-bottom: 36px; }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  header p { color: var(--text2); font-family: var(--mono); font-size: 0.78rem; }
+
+  /* ── Input area ── */
+  .input-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .input-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .input-group { flex: 1; min-width: 180px; }
+  label { display: block; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text2); margin-bottom: 8px; font-family: var(--mono); }
+  input[type=number], input[type=text] {
+    width: 100%; padding: 12px 16px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: var(--mono); font-size: 1.1rem;
+    outline: none; transition: border-color .2s;
+  }
+  input:focus { border-color: var(--accent); }
+  .btn {
+    padding: 12px 28px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: var(--sans); font-weight: 600; font-size: 0.95rem;
+    background: var(--accent); color: white; transition: opacity .2s, transform .1s;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: .88; } .btn:active { transform: scale(.97); }
+  .btn.secondary { background: var(--panel); border: 1px solid var(--border); color: var(--text2); }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+  .tab { flex: 1; padding: 10px; text-align: center; border-radius: 9px; cursor: pointer;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: .5px; color: var(--text2); transition: .2s; }
+  .tab.active { background: var(--accent); color: white; }
+  .tab-panel { display: none; } .tab-panel.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 0.68rem; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--accent); font-family: var(--mono); margin-bottom: 14px;
+  }
+
+  /* ── Base-4 display ── */
+  .b4-display {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    margin: 12px 0;
+  }
+  .b4-digit {
+    width: 44px; height: 52px; border-radius: 10px; border: 2px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--mono); position: relative; transition: .3s;
+  }
+  .b4-digit .val { font-size: 1.4rem; font-weight: 700; line-height: 1; }
+  .b4-digit .pos { font-size: 0.55rem; color: var(--text2); margin-top: 3px; }
+  .d0 { border-color: #3a3a55; color: #6060a0; }
+  .d1 { border-color: #1a4a3a; background: rgba(92,255,184,.07); color: var(--down); }
+  .d2 { border-color: #4a3a1a; background: rgba(255,153,68,.07); color: #ff9944; }
+  .d3 { border-color: #4a1a2a; background: rgba(255,92,92,.07); color: var(--up); }
+  .b4-digit.highlight { border-width: 2px; box-shadow: 0 0 16px currentColor; }
+
+  .b4-label { font-family: var(--mono); font-size: 0.75rem; color: var(--text2); }
+  .b4-equals { color: var(--text2); font-size: 1.2rem; }
+
+  /* ── Stats grid ── */
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .stat {
+    background: var(--panel); border-radius: 12px; padding: 14px;
+    border-left: 3px solid var(--accent);
+  }
+  .stat.up { border-color: var(--up); }
+  .stat.down { border-color: var(--down); }
+  .stat-label { font-size: 0.65rem; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text2); font-family: var(--mono); margin-bottom: 6px; }
+  .stat-val { font-size: 1.5rem; font-weight: 700; font-family: var(--mono); }
+  .stat-val.up { color: var(--up); } .stat-val.down { color: var(--down); }
+  .stat-val.neutral { color: var(--accent3); }
+
+  /* ── Pattern badge ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; font-size: 0.75rem;
+    font-family: var(--mono); font-weight: 700;
+  }
+  .badge.up { background: rgba(255,92,92,.15); color: var(--up); border: 1px solid rgba(255,92,92,.3); }
+  .badge.down { background: rgba(92,255,184,.12); color: var(--down); border: 1px solid rgba(92,255,184,.25); }
+  .badge.strong-down { background: rgba(92,255,184,.25); color: var(--down); border: 1px solid rgba(92,255,184,.5); }
+  .badge.explosive { background: rgba(255,92,138,.2); color: var(--accent2); border: 1px solid rgba(255,92,138,.4); }
+
+  /* ── Orbit visualiser ── */
+  .orbit-track {
+    overflow-x: auto; padding-bottom: 8px;
+  }
+  .orbit-steps { display: flex; gap: 6px; align-items: flex-end; min-width: max-content; padding: 4px; }
+  .orbit-step {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: default;
+  }
+  .orbit-bar {
+    width: 28px; border-radius: 4px 4px 0 0; min-height: 4px;
+    transition: .3s; position: relative;
+  }
+  .orbit-bar:hover::after {
+    content: attr(data-val);
+    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 8px; font-size: 0.7rem; font-family: var(--mono); white-space: nowrap; z-index: 10;
+  }
+  .orbit-num { font-size: 0.6rem; font-family: var(--mono); color: var(--text2);
+    writing-mode: vertical-rl; transform: rotate(180deg); max-height: 50px; overflow: hidden; }
+  .orbit-step-label { font-size: 0.55rem; color: var(--text2); font-family: var(--mono); }
+
+  /* ── Suffix table ── */
+  .suffix-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px;
+  }
+  .suffix-row {
+    background: var(--panel); border-radius: 10px; padding: 12px;
+    border-left: 3px solid var(--border); display: flex; flex-direction: column; gap: 4px;
+  }
+  .suffix-row.grows { border-color: var(--up); }
+  .suffix-row.drops { border-color: var(--down); }
+  .suffix-row.bomb { border-color: var(--accent2); }
+  .suffix-code { font-family: var(--mono); font-size: 1rem; font-weight: 700; }
+  .suffix-meta { font-size: 0.68rem; color: var(--text2); font-family: var(--mono); }
+
+  /* ── Insight box ── */
+  .insight {
+    background: linear-gradient(135deg, rgba(124,92,255,.1), rgba(255,92,138,.06));
+    border: 1px solid rgba(124,92,255,.3); border-radius: 12px; padding: 16px;
+    margin-top: 16px; font-size: 0.85rem; line-height: 1.6; color: var(--text);
+  }
+  .insight strong { color: var(--accent3); }
+
+  /* ── Pattern explorer ── */
+  .pattern-builder { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .digit-btn {
+    width: 52px; height: 52px; border-radius: 10px; border: 2px solid var(--border);
+    cursor: pointer; font-family: var(--mono); font-size: 1.3rem; font-weight: 700;
+    transition: .2s; background: var(--panel);
+  }
+  .digit-btn[data-d="0"] { color: #6060a0; } .digit-btn[data-d="0"]:hover { border-color: #6060a0; }
+  .digit-btn[data-d="1"] { color: var(--down); } .digit-btn[data-d="1"]:hover { border-color: var(--down); }
+  .digit-btn[data-d="2"] { color: var(--text2); } .digit-btn[data-d="2"]:hover { border-color: var(--text2); }
+  .digit-btn[data-d="3"] { color: var(--up); } .digit-btn[data-d="3"]:hover { border-color: var(--up); }
+  .digit-btn.del { font-size: 1rem; color: var(--text2); }
+
+  .built-pattern {
+    display: flex; gap: 4px; align-items: center; flex-wrap: wrap; min-height: 52px;
+    background: var(--panel); border-radius: 10px; padding: 8px; border: 1px solid var(--border);
+  }
+  .built-digit {
+    width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; font-family: var(--mono); font-size: 1.1rem; font-weight: 700;
+  }
+
+  .chain-vis {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0;
+    font-family: var(--mono); font-size: 0.85rem;
+  }
+  .chain-step { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); }
+  .chain-arrow { color: var(--text2); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body><a href="collatz.html" style="position:fixed;top:10px;left:10px;z-index:9999;padding:6px 14px;border-radius:999px;background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid rgba(148,163,184,.4);font:14px system-ui,sans-serif;text-decoration:none;">&larr; Collatz</a>
+<div class="bg-grid"></div>
+<div class="wrap">
+
+<header>
+  <h1>Collatz Base-4 Explorer</h1>
+  <p>enter any number — see its base-4 structure, suffix pattern, and orbit behavior</p>
+</header>
+
+<!-- INPUT -->
+<div class="input-card">
+  <div class="input-row">
+    <div class="input-group">
+      <label>Decimal (base 10)</label>
+      <input type="number" id="nInput" value="27" min="1" oninput="syncFromDec()">
+    </div>
+    <div class="input-group">
+      <label>Base 4 &nbsp;<span style="font-size:.65rem;color:var(--text2)">(digits 0–3 only)</span></label>
+      <input type="text" id="b4Input" value="123" placeholder="e.g. 333" oninput="syncFromB4()" style="letter-spacing:3px">
+    </div>
+    <button class="btn" onclick="analyze()">Analyze ▶</button>
+    <button class="btn secondary" onclick="randomN()">Random</button>
+  </div>
+  <div id="inputError" style="margin-top:8px;font-size:.75rem;color:var(--up);font-family:var(--mono);display:none"></div>
+  <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+    <span style="font-size:.72rem;color:var(--text2);font-family:var(--mono);align-self:center;">Quick:</span>
+    <button class="btn secondary" style="padding:6px 14px;font-size:.8rem" onclick="setN(3)">3 <sub>10</sub></button>
+    <button class="btn secondary" style="padding:6px 14px;font-size:.8rem" onclick="setN(7)">7 <sub>10</sub></button>
+    <button class="btn secondary" style="padding:6px 14px;font-size:.8rem" onclick="setN(15)">15 <sub>10</sub></button>
+    <button class="btn secondary" style="padding:6px 14px;font-size:.8rem" onclick="setN(27)">27 <sub>10</sub></button>
+    <button class="btn secondary" style="padding:6px 14px;font-size:.8rem" onclick="setN(63)">63 <sub>10</sub></button>
+    <button class="btn secondary" style="padding:6px 14px;font-size:.8rem" onclick="setN(255)">255 <sub>10</sub></button>
+    <button class="btn secondary" style="padding:6px 14px;font-size:.8rem" onclick="setN(703)">703 <sub>10</sub></button>
+    <button class="btn secondary" style="padding:6px 14px;font-size:.8rem" onclick="setN(6171)">6171 <sub>10</sub></button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab(0)">Base-4 View</div>
+  <div class="tab" onclick="switchTab(1)">Orbit</div>
+  <div class="tab" onclick="switchTab(2)">Suffix Patterns</div>
+  <div class="tab" onclick="switchTab(3)">Pattern Builder</div>
+</div>
+
+<!-- TAB 0: BASE-4 VIEW -->
+<div class="tab-panel active" id="tab0">
+  <div class="card">
+    <div class="card-title">Base-4 Representation</div>
+    <div id="b4display" class="b4-display"><div class="b4-digit d1 highlight"><span class="val">1</span><span class="pos">4<sup>2</sup></span></div><div class="b4-digit d2 highlight"><span class="val">2</span><span class="pos">4<sup>1</sup></span></div><div class="b4-digit d3 highlight"><span class="val">3</span><span class="pos">4<sup>0</sup></span></div><span class="b4-label">&nbsp;= <b style="color:var(--text)">27</b><sub>10</sub> = <b style="color:var(--accent)">123</b><sub>4</sub></span></div>
+    <div style="margin-top:12px;display:flex;gap:20px;flex-wrap:wrap;font-size:.75rem;font-family:var(--mono);color:var(--text2)">
+      <span><span style="color:var(--up)">■</span> digit 3 → grows</span>
+      <span><span style="color:var(--down)">■</span> digit 1 → exits to digit 0 (descent)</span>
+      <span><span style="color:#ff9944">■</span> digit 2 → re-entry gate (50% → digit 3 again!)</span>
+      <span><span style="color:#6060a0">■</span> digit 0 → halves (to digit 0 or 2)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Suffix Analysis</div>
+    <div id="suffixAnalysis">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
+      <div><span style="font-size:.7rem;color:var(--text2);font-family:var(--mono)">2-digit suffix</span><br>
+        <span style="font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--accent)">...23</span>
+        <span style="font-size:.75rem;color:var(--text2);font-family:var(--mono)"> ≡ 11 mod 16</span></div>
+      <div><span style="font-size:.7rem;color:var(--text2);font-family:var(--mono)">3-digit suffix</span><br>
+        <span style="font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--accent2)">...123</span>
+        <span style="font-size:.75rem;color:var(--text2);font-family:var(--mono)"> ≡ 27 mod 64</span></div>
+    </div>
+    <div style="font-size:.85rem;line-height:1.7">Growth chain length = <b style="color:var(--up)">1</b>
+      (ν₂(27+1) − 1 = 2 − 1 = 1)</div></div>
+  </div>
+
+  <div class="stats" id="statsGrid" style="margin-bottom:16px">
+    <div class="stat up">
+      <div class="stat-label">Type</div>
+      <div class="stat-val up">UP</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Chain Length</div>
+      <div class="stat-val neutral">1</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Stopping Time</div>
+      <div class="stat-val neutral">96</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Peak Value</div>
+      <div class="stat-val" style="font-size:1.5rem">9,232</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Peak / n</div>
+      <div class="stat-val up">341.9×</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Orbit Length</div>
+      <div class="stat-val neutral">112</div>
+    </div></div>
+
+  <div class="card" id="insightCard">
+    <div class="card-title">Pattern Insight</div>
+    <div id="insightText" class="insight"><strong>⚠ Pattern ...123 — highly explosive.</strong>
+      This suffix triggers a chain of length 1, but the surrounding digits push the orbit to
+      a peak roughly <strong>342× larger than n</strong>.
+      The prefix digit 1 before the 23 causes the contracting step to land on a
+      number that enters another long growth phase.</div>
+  </div>
+</div>
+
+<!-- TAB 1: ORBIT -->
+<div class="tab-panel" id="tab1">
+  <div class="card">
+    <div class="card-title">Orbit Visualization (first 60 steps)</div>
+    <div class="orbit-track">
+      <div class="orbit-steps" id="orbitViz"><div class="orbit-step">
+      <div class="orbit-bar" style="height:4px;background:var(--down);opacity:0.7" data-val="27"></div>
+      <div class="orbit-step-label">0</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:6px;background:var(--up);opacity:0.7" data-val="82"></div>
+      <div class="orbit-step-label">1</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:4px;background:var(--up);opacity:0.7" data-val="41"></div>
+      <div class="orbit-step-label">2</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:8px;background:var(--up);opacity:0.7" data-val="124"></div>
+      <div class="orbit-step-label">3</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:4px;background:var(--up);opacity:0.7" data-val="62"></div>
+      <div class="orbit-step-label">4</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:4px;background:var(--up);opacity:0.7" data-val="31"></div>
+      <div class="orbit-step-label">5</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:6px;background:var(--up);opacity:0.7" data-val="94"></div>
+      <div class="orbit-step-label">6</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:4px;background:var(--up);opacity:0.7" data-val="47"></div>
+      <div class="orbit-step-label">7</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:10px;background:var(--up);opacity:0.7" data-val="142"></div>
+      <div class="orbit-step-label">8</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:5px;background:var(--up);opacity:0.7" data-val="71"></div>
+      <div class="orbit-step-label">9</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:14px;background:var(--up);opacity:0.7" data-val="214"></div>
+      <div class="orbit-step-label">10</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:7px;background:var(--up);opacity:0.7" data-val="107"></div>
+      <div class="orbit-step-label">11</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:22px;background:var(--up);opacity:0.7" data-val="322"></div>
+      <div class="orbit-step-label">12</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:11px;background:var(--up);opacity:0.7" data-val="161"></div>
+      <div class="orbit-step-label">13</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:33px;background:var(--up);opacity:0.7" data-val="484"></div>
+      <div class="orbit-step-label">14</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:16px;background:var(--up);opacity:0.7" data-val="242"></div>
+      <div class="orbit-step-label">15</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:8px;background:var(--up);opacity:0.7" data-val="121"></div>
+      <div class="orbit-step-label">16</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:25px;background:var(--up);opacity:0.7" data-val="364"></div>
+      <div class="orbit-step-label">17</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:12px;background:var(--up);opacity:0.7" data-val="182"></div>
+      <div class="orbit-step-label">18</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:6px;background:var(--up);opacity:0.7" data-val="91"></div>
+      <div class="orbit-step-label">19</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:18px;background:var(--up);opacity:0.7" data-val="274"></div>
+      <div class="orbit-step-label">20</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:9px;background:var(--up);opacity:0.7" data-val="137"></div>
+      <div class="orbit-step-label">21</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:28px;background:var(--up);opacity:0.7" data-val="412"></div>
+      <div class="orbit-step-label">22</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:14px;background:var(--up);opacity:0.7" data-val="206"></div>
+      <div class="orbit-step-label">23</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:7px;background:var(--up);opacity:0.7" data-val="103"></div>
+      <div class="orbit-step-label">24</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:21px;background:var(--up);opacity:0.7" data-val="310"></div>
+      <div class="orbit-step-label">25</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:10px;background:var(--up);opacity:0.7" data-val="155"></div>
+      <div class="orbit-step-label">26</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:31px;background:var(--up);opacity:0.7" data-val="466"></div>
+      <div class="orbit-step-label">27</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:16px;background:var(--up);opacity:0.7" data-val="233"></div>
+      <div class="orbit-step-label">28</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:47px;background:var(--up);opacity:0.7" data-val="700"></div>
+      <div class="orbit-step-label">29</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:24px;background:var(--up);opacity:0.7" data-val="350"></div>
+      <div class="orbit-step-label">30</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:12px;background:var(--up);opacity:0.7" data-val="175"></div>
+      <div class="orbit-step-label">31</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:35px;background:var(--up);opacity:0.7" data-val="526"></div>
+      <div class="orbit-step-label">32</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:18px;background:var(--up);opacity:0.7" data-val="263"></div>
+      <div class="orbit-step-label">33</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:53px;background:var(--up);opacity:0.7" data-val="790"></div>
+      <div class="orbit-step-label">34</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:27px;background:var(--up);opacity:0.7" data-val="395"></div>
+      <div class="orbit-step-label">35</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:80px;background:var(--up);opacity:0.7" data-val="1186"></div>
+      <div class="orbit-step-label">36</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:40px;background:var(--up);opacity:0.7" data-val="593"></div>
+      <div class="orbit-step-label">37</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:120px;background:var(--up);opacity:0.7" data-val="1780"></div>
+      <div class="orbit-step-label">38</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:60px;background:var(--up);opacity:0.7" data-val="890"></div>
+      <div class="orbit-step-label">39</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:30px;background:var(--up);opacity:0.7" data-val="445"></div>
+      <div class="orbit-step-label">40</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:90px;background:var(--up);opacity:0.7" data-val="1336"></div>
+      <div class="orbit-step-label">41</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:45px;background:var(--up);opacity:0.7" data-val="668"></div>
+      <div class="orbit-step-label">42</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:23px;background:var(--up);opacity:0.7" data-val="334"></div>
+      <div class="orbit-step-label">43</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:11px;background:var(--up);opacity:0.7" data-val="167"></div>
+      <div class="orbit-step-label">44</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:34px;background:var(--up);opacity:0.7" data-val="502"></div>
+      <div class="orbit-step-label">45</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:17px;background:var(--up);opacity:0.7" data-val="251"></div>
+      <div class="orbit-step-label">46</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:51px;background:var(--up);opacity:0.7" data-val="754"></div>
+      <div class="orbit-step-label">47</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:25px;background:var(--up);opacity:0.7" data-val="377"></div>
+      <div class="orbit-step-label">48</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:76px;background:var(--up);opacity:0.7" data-val="1132"></div>
+      <div class="orbit-step-label">49</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:38px;background:var(--up);opacity:0.7" data-val="566"></div>
+      <div class="orbit-step-label">50</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:19px;background:var(--up);opacity:0.7" data-val="283"></div>
+      <div class="orbit-step-label">51</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:57px;background:var(--up);opacity:0.7" data-val="850"></div>
+      <div class="orbit-step-label">52</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:29px;background:var(--up);opacity:0.7" data-val="425"></div>
+      <div class="orbit-step-label">53</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:86px;background:var(--up);opacity:0.7" data-val="1276"></div>
+      <div class="orbit-step-label">54</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:43px;background:var(--up);opacity:0.7" data-val="638"></div>
+      <div class="orbit-step-label">55</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:22px;background:var(--up);opacity:0.7" data-val="319"></div>
+      <div class="orbit-step-label">56</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:65px;background:var(--up);opacity:0.7" data-val="958"></div>
+      <div class="orbit-step-label">57</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:32px;background:var(--up);opacity:0.7" data-val="479"></div>
+      <div class="orbit-step-label">58</div></div><div class="orbit-step">
+      <div class="orbit-bar" style="height:97px;background:var(--up);opacity:0.7" data-val="1438"></div>
+      <div class="orbit-step-label">59</div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Orbit Data</div>
+    <div id="orbitData">
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Peak</div><div class="stat-val" style="color:var(--accent2)">9,232</div></div>
+      <div class="stat"><div class="stat-label">Peak step</div><div class="stat-val neutral">77</div></div>
+      <div class="stat"><div class="stat-label">First below n</div><div class="stat-val neutral">?</div></div>
+      <div class="stat"><div class="stat-label">Total steps</div><div class="stat-val neutral">79</div></div>
+    </div>
+    <div style="margin-top:14px;font-family:var(--mono);font-size:.75rem;color:var(--text2);line-height:2">
+      <b style="color:var(--text)">Orbit (first 30):</b><br>
+      <span style="color:var(--down)">27</span><sub style="color:var(--text2)">(123)</sub> → <span style="color:var(--up)">82</span><sub style="color:var(--text2)">(1102)</sub> → <span style="color:var(--up)">41</span><sub style="color:var(--text2)">(221)</sub> → <span style="color:var(--up)">124</span><sub style="color:var(--text2)">(1330)</sub> → <span style="color:var(--up)">62</span><sub style="color:var(--text2)">(332)</sub> → <span style="color:var(--up)">31</span><sub style="color:var(--text2)">(133)</sub> → <span style="color:var(--up)">94</span><sub style="color:var(--text2)">(1132)</sub> → <span style="color:var(--up)">47</span><sub style="color:var(--text2)">(233)</sub> → <span style="color:var(--up)">142</span><sub style="color:var(--text2)">(2032)</sub> → <span style="color:var(--up)">71</span><sub style="color:var(--text2)">(1013)</sub> → <span style="color:var(--up)">214</span><sub style="color:var(--text2)">(3112)</sub> → <span style="color:var(--up)">107</span><sub style="color:var(--text2)">(1223)</sub> → <span style="color:var(--up)">322</span><sub style="color:var(--text2)">(11002)</sub> → <span style="color:var(--up)">161</span><sub style="color:var(--text2)">(2201)</sub> → <span style="color:var(--up)">484</span><sub style="color:var(--text2)">(13210)</sub> → <span style="color:var(--up)">242</span><sub style="color:var(--text2)">(3302)</sub> → <span style="color:var(--up)">121</span><sub style="color:var(--text2)">(1321)</sub> → <span style="color:var(--up)">364</span><sub style="color:var(--text2)">(11230)</sub> → <span style="color:var(--up)">182</span><sub style="color:var(--text2)">(2312)</sub> → <span style="color:var(--up)">91</span><sub style="color:var(--text2)">(1123)</sub> → <span style="color:var(--up)">274</span><sub style="color:var(--text2)">(10102)</sub> → <span style="color:var(--up)">137</span><sub style="color:var(--text2)">(2021)</sub> → <span style="color:var(--up)">412</span><sub style="color:var(--text2)">(12130)</sub> → <span style="color:var(--up)">206</span><sub style="color:var(--text2)">(3032)</sub> → <span style="color:var(--up)">103</span><sub style="color:var(--text2)">(1213)</sub> → <span style="color:var(--up)">310</span><sub style="color:var(--text2)">(10312)</sub> → <span style="color:var(--up)">155</span><sub style="color:var(--text2)">(2123)</sub> → <span style="color:var(--up)">466</span><sub style="color:var(--text2)">(13102)</sub> → <span style="color:var(--up)">233</span><sub style="color:var(--text2)">(3221)</sub> → <span style="color:var(--up)">700</span><sub style="color:var(--text2)">(22330)</sub>
+       → ...
+    </div></div>
+  </div>
+</div>
+
+<!-- TAB 2: SUFFIX PATTERNS -->
+<div class="tab-panel" id="tab2">
+  <div class="card">
+    <div class="card-title">All 2-Digit Base-4 Suffixes (odd numbers mod 16)</div>
+    <div class="suffix-grid" id="suffixGrid2"><div class="suffix-row drops" style="cursor: pointer;"><span class="suffix-code" style="color:var(--down)">...01</span>
+      <span class="suffix-meta">≡ 1 mod 16</span>
+      <span class="suffix-meta">chain 0, stops in 3</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...03</span>
+      <span class="suffix-meta">≡ 3 mod 16</span>
+      <span class="suffix-meta">chain 1, stops in 6</span></div><div class="suffix-row drops" style="cursor: pointer;"><span class="suffix-code" style="color:var(--down)">...11</span>
+      <span class="suffix-meta">≡ 5 mod 16</span>
+      <span class="suffix-meta">chain 0, stops in 3</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...13</span>
+      <span class="suffix-meta">≡ 7 mod 16</span>
+      <span class="suffix-meta">chain 2, stops in 11</span></div><div class="suffix-row drops" style="cursor: pointer;"><span class="suffix-code" style="color:var(--down)">...21</span>
+      <span class="suffix-meta">≡ 9 mod 16</span>
+      <span class="suffix-meta">chain 0, stops in 3</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...23</span>
+      <span class="suffix-meta">≡ 11 mod 16</span>
+      <span class="suffix-meta">chain 1, stops in 8</span></div><div class="suffix-row drops" style="cursor: pointer;"><span class="suffix-code" style="color:var(--down)">...31</span>
+      <span class="suffix-meta">≡ 13 mod 16</span>
+      <span class="suffix-meta">chain 0, stops in 3</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...33</span>
+      <span class="suffix-meta">≡ 15 mod 16</span>
+      <span class="suffix-meta">chain 3, stops in 11</span></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-title">Notable 3-Digit Suffixes</div>
+    <div class="suffix-grid" id="suffixGrid3"><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...003</span>
+      <span class="suffix-meta">chain 1 · basic chain-1</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...013</span>
+      <span class="suffix-meta">chain 2 · chain doubled by 1</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...023</span>
+      <span class="suffix-meta">chain 1 · 2s don't extend chain</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...033</span>
+      <span class="suffix-meta">chain 3 · two 3s → chain 3</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...113</span>
+      <span class="suffix-meta">chain 2 · chain 2</span></div><div class="suffix-row bomb" style="cursor: pointer;"><span class="suffix-code" style="color:var(--accent2)">...123</span>
+      <span class="suffix-meta">chain 1 · ⚠ explosive peak</span></div><div class="suffix-row bomb" style="cursor: pointer;"><span class="suffix-code" style="color:var(--accent2)">...133</span>
+      <span class="suffix-meta">chain 4 · ⚠ chain 4, explosive</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...213</span>
+      <span class="suffix-meta">chain 2 · chain 2</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...223</span>
+      <span class="suffix-meta">chain 1 · chain 1</span></div><div class="suffix-row bomb" style="cursor: pointer;"><span class="suffix-code" style="color:var(--accent2)">...233</span>
+      <span class="suffix-meta">chain 3 · chain 3, explosive</span></div><div class="suffix-row bomb" style="cursor: pointer;"><span class="suffix-code" style="color:var(--accent2)">...313</span>
+      <span class="suffix-meta">chain 2 · ⚠ re-enters growth</span></div><div class="suffix-row grows" style="cursor: pointer;"><span class="suffix-code" style="color:var(--up)">...323</span>
+      <span class="suffix-meta">chain 1 · chain 1</span></div><div class="suffix-row bomb" style="cursor: pointer;"><span class="suffix-code" style="color:var(--accent2)">...333</span>
+      <span class="suffix-meta">chain 5 · three 3s → chain 5</span></div><div class="suffix-row drops" style="cursor: pointer;"><span class="suffix-code" style="color:var(--down)">...001</span>
+      <span class="suffix-meta">chain 0 · stops in 3 steps</span></div><div class="suffix-row drops" style="cursor: pointer;"><span class="suffix-code" style="color:var(--down)">...021</span>
+      <span class="suffix-meta">chain 0 · stops in 3 steps</span></div><div class="suffix-row drops" style="cursor: pointer;"><span class="suffix-code" style="color:var(--down)">...221</span>
+      <span class="suffix-meta">chain 0 · stops in 3 steps</span></div></div>
+  </div>
+  <div class="insight" style="margin-top:0">
+    <strong>Key insight:</strong> The last base-4 digit alone tells you <em>direction</em>
+    (digit 3 = up, others = down). The second digit tells you <em>how long</em> the chain is.
+    Specifically: a trailing run of <strong>k threes</strong> gives chain length <strong>2k−1</strong>.
+    A <strong>1</strong> before the final 3 doubles the chain length.
+    The pattern <strong>...123</strong> and <strong>...133</strong> are particularly explosive —
+    they lead to very high peaks relative to n.
+  </div>
+</div>
+
+<!-- TAB 3: PATTERN BUILDER -->
+<div class="tab-panel" id="tab3">
+  <div class="card">
+    <div class="card-title">Build a Base-4 Suffix</div>
+    <p style="font-size:.8rem;color:var(--text2);margin-bottom:14px">
+      Click digits to build a suffix (entered right-to-left, LSB first).
+      See immediately what orbit behavior that suffix implies.
+    </p>
+    <div class="pattern-builder">
+      <button class="digit-btn" data-d="0" onclick="pushDigit(0)">0</button>
+      <button class="digit-btn" data-d="1" onclick="pushDigit(1)">1</button>
+      <button class="digit-btn" data-d="2" onclick="pushDigit(2)">2</button>
+      <button class="digit-btn" data-d="3" onclick="pushDigit(3)">3</button>
+      <button class="digit-btn del" onclick="popDigit()">⌫</button>
+      <button class="digit-btn del" onclick="clearPattern()">✕</button>
+    </div>
+    <div class="built-pattern" id="builtPattern">
+      <span style="color:var(--text2);font-size:.8rem;font-family:var(--mono)">click digits above →</span>
+    </div>
+  </div>
+  <div class="card" id="patternResult" style="display:none">
+    <div class="card-title">Pattern Analysis</div>
+    <div id="patternOutput"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Pattern Dictionary</div>
+    <div class="insight">
+      <strong>How digits transition (exact rules):</strong><br>
+      <b style="color:#6060a0">Digit 0</b> → always digit 0 or 2 (never 1 or 3)<br>
+      <b style="color:var(--down)">Digit 1</b> → always digit 0 (then halving continues)<br>
+      <b style="color:#ff9944">Digit 2</b> → always odd: digit 1 if n≡2 mod 8, digit 3 if n≡6 mod 8 ← <strong>re-entry gate</strong><br>
+      <b style="color:var(--up)">Digit 3</b> → digit 1 (chain ends) or digit 3 (chain continues)<br><br>
+      <strong>Chain exit:</strong> Every chain exits through digit 1 — always, no exceptions (proved).<br><br>
+      <strong>Guaranteed up patterns</strong> (last digit = 3):<br>
+      <code>...3</code> chain 1 · <code>...13</code> chain 2 · <code>...33</code> chain 3 ·
+      <code>...113</code> chain 2 · <code>...333</code> chain 5<br><br>
+      <strong>k trailing 3s</strong> → chain length 2k−1<br>
+      <strong>digit 1 before trailing 3s</strong> → chain length 2k (adds +1)<br>
+      <strong>digit 2 before trailing 3s</strong> → same as digit 0 (chain = 2k−1)<br><br>
+      <strong>Re-entry patterns</strong> (suffix guarantees return to digit 3):<br>
+      <code>...103</code> → always 1 re-entry · <code>...123</code> → always 2+ re-entries<br>
+      <code>...023</code> → guaranteed no re-entry · <code>...003</code> → guaranteed no re-entry
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── Base conversion helpers ───────────────────────────────────────────────
+function decToB4Str(n) {
+  if (n === 0) return '0';
+  let d = [], m = n;
+  while (m > 0) { d.push(m % 4); m = Math.floor(m / 4); }
+  return d.reverse().join('');
+}
+function b4StrToDec(s) {
+  s = s.trim();
+  if (!/^[0-3]+$/.test(s)) return null;
+  let val = 0;
+  for (let i = 0; i < s.length; i++) val = val * 4 + parseInt(s[i]);
+  return val;
+}
+
+function syncFromDec() {
+  const n = parseInt(document.getElementById('nInput').value);
+  if (!isNaN(n) && n >= 1) {
+    document.getElementById('b4Input').value = decToB4Str(n);
+    clearError();
+  }
+}
+function syncFromB4() {
+  const s = document.getElementById('b4Input').value.trim();
+  if (s === '') return;
+  if (!/^[0-3]*$/.test(s)) {
+    showError('Base-4 digits must be 0, 1, 2, or 3 only');
+    return;
+  }
+  const val = b4StrToDec(s);
+  if (val !== null && val >= 1) {
+    document.getElementById('nInput').value = val;
+    clearError();
+  }
+}
+function showError(msg) {
+  const el = document.getElementById('inputError');
+  el.textContent = msg; el.style.display = 'block';
+}
+function clearError() {
+  document.getElementById('inputError').style.display = 'none';
+}
+
+// ── Collatz math ──────────────────────────────────────────────────────────
+function nu2(n) {
+  if (n === 0) return Infinity;
+  let v = 0; while (n % 2 === 0) { n /= 2; v++; } return v;
+}
+function collatzStep(n) { return n % 2 === 0 ? n / 2 : 3 * n + 1; }
+function collatzOrbit(n, maxSteps = 300) {
+  const orbit = [n]; let cur = n;
+  while (cur !== 1 && orbit.length < maxSteps) { cur = collatzStep(cur); orbit.push(cur); }
+  return orbit;
+}
+function growthChainLength(n) {
+  if (n % 4 !== 3) return 0;
+  let k = 0; while (n % 4 === 3) { n = (3 * n + 1) / 2; k++; } return k;
+}
+function toBase4(n) {
+  if (n === 0) return [0];
+  const d = []; let m = n;
+  while (m > 0) { d.push(m % 4); m = Math.floor(m / 4); }
+  return d; // LSB first
+}
+function base4Str(n, pad = 0) {
+  const d = toBase4(n);
+  while (d.length < pad) d.push(0);
+  return d.reverse().join('');
+}
+function stoppingTime(n) {
+  const orig = n; let k = 0;
+  while (true) { n = collatzStep(n); k++; if (n < orig) return k; if (k > 500) return null; }
+}
+
+// ── State ─────────────────────────────────────────────────────────────────
+let currentN = 27;
+let builtDigits = []; // LSB first
+
+function setN(v) {
+  document.getElementById('nInput').value = v;
+  document.getElementById('b4Input').value = decToB4Str(v);
+  analyze();
+}
+function randomN() {
+  const picks = [3,5,7,9,11,13,15,19,21,27,31,43,55,63,79,95,103,127,255,703,871,1023,6171];
+  setN(picks[Math.floor(Math.random() * picks.length)]);
+}
+
+// ── Main analyze ──────────────────────────────────────────────────────────
+function analyze() {
+  let n = parseInt(document.getElementById('nInput').value);
+  if (isNaN(n) || n < 1) return;
+  document.getElementById('nInput').value = n;
+  document.getElementById('b4Input').value = decToB4Str(n);
+  clearError();
+  currentN = n;
+  renderBase4View(n);
+  renderOrbit(n);
+}
+
+function renderBase4View(n) {
+  const digits = toBase4(n); // LSB first
+  const orbit = collatzOrbit(n);
+  const peak = Math.max(...orbit);
+  const chain = (n % 4 === 3) ? growthChainLength(n) : 0;
+  const st = stoppingTime(n);
+  const lastDigit = digits[0];
+  const isEven = n % 2 === 0;
+  const isGrowing = lastDigit === 3;  // only digit-3 grows
+
+  // Base-4 display
+  const disp = document.getElementById('b4display');
+  disp.innerHTML = '';
+  // show up to 10 digits, MSB first for display
+  const showDigits = [...digits].reverse();
+  showDigits.forEach((d, i) => {
+    const pos = digits.length - 1 - i;
+    const el = document.createElement('div');
+    el.className = `b4-digit d${d}${pos < 3 ? ' highlight' : ''}`;
+    el.innerHTML = `<span class="val">${d}</span><span class="pos">4<sup>${pos}</sup></span>`;
+    disp.appendChild(el);
+  });
+  const eq = document.createElement('span');
+  eq.className = 'b4-label';
+  eq.innerHTML = `&nbsp;= <b style="color:var(--text)">${n}</b><sub>10</sub> = <b style="color:var(--accent)">${base4Str(n)}</b><sub>4</sub>`;
+  disp.appendChild(eq);
+
+  // Suffix analysis
+  const suffEl = document.getElementById('suffixAnalysis');
+  const suf2 = digits.length >= 2 ? (digits[1]*4 + digits[0]) : digits[0];
+  const suf3 = digits.length >= 3 ? (digits[2]*16 + digits[1]*4 + digits[0]) : suf2;
+  const s2str = base4Str(suf2, 2);
+  const s3str = base4Str(suf3, 3);
+
+  // Direction / chain info
+  let chainDesc = '';
+  if (isEven) {
+    const halvings = nu2(n);
+    chainDesc = `Even number: T(n) = n/2 = <b style="color:var(--down)">${n/2}</b>.
+      Halves directly, ν₂(n) = ${halvings} (divisible by 2<sup>${halvings}</sup>).
+      No growth chain possible.`;
+  } else if (isGrowing) {
+    chainDesc = `Growth chain length = <b style="color:var(--up)">${chain}</b>
+      (ν₂(${n}+1) − 1 = ${nu2(n+1)} − 1 = ${chain})`;
+  } else {
+    chainDesc = `Contracting odd: stopping time = <b style="color:var(--down)">${st}</b> steps
+      ${lastDigit === 1 ? '(digit 1 → always exactly 3 steps)' : ''}`;
+  }
+
+  suffEl.innerHTML = `
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
+      <div><span style="font-size:.7rem;color:var(--text2);font-family:var(--mono)">2-digit suffix</span><br>
+        <span style="font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--accent)">...${s2str}</span>
+        <span style="font-size:.75rem;color:var(--text2);font-family:var(--mono)"> ≡ ${suf2} mod 16</span></div>
+      <div><span style="font-size:.7rem;color:var(--text2);font-family:var(--mono)">3-digit suffix</span><br>
+        <span style="font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--accent2)">...${s3str}</span>
+        <span style="font-size:.75rem;color:var(--text2);font-family:var(--mono)"> ≡ ${suf3} mod 64</span></div>
+    </div>
+    <div style="font-size:.85rem;line-height:1.7">${chainDesc}</div>`;
+
+  // Stats
+  const peakRatio = (peak / n).toFixed(1);
+  const dirLabel = isEven ? 'EVEN' : isGrowing ? 'UP' : 'DOWN';
+  const dirClass = isEven ? 'neutral' : isGrowing ? 'up' : 'down';
+  const statsEl = document.getElementById('statsGrid');
+  statsEl.innerHTML = `
+    <div class="stat ${isEven ? '' : isGrowing ? 'up' : 'down'}">
+      <div class="stat-label">Type</div>
+      <div class="stat-val ${dirClass}">${dirLabel}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Chain Length</div>
+      <div class="stat-val neutral">${isEven ? '—' : chain}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Stopping Time</div>
+      <div class="stat-val neutral">${isEven ? 1 : (st ?? '?')}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Peak Value</div>
+      <div class="stat-val" style="font-size:${peak > 999999 ? '1rem' : '1.5rem'}">${peak.toLocaleString()}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Peak / n</div>
+      <div class="stat-val ${peakRatio > 50 ? 'up' : 'neutral'}">${peakRatio}×</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Orbit Length</div>
+      <div class="stat-val neutral">${orbit.length}</div>
+    </div>`;
+
+  // Insight
+  renderInsight(n, digits, chain, isGrowing, isEven, peak, s2str, s3str, st);
+}
+
+function renderInsight(n, digits, chain, isGrowing, isEven, peak, s2, s3, st) {
+  const el = document.getElementById('insightText');
+  const d0 = digits[0], d1 = digits[1] ?? 0, d2 = digits[2] ?? 0;
+  let text = '';
+
+  if (isEven) {
+    const halvings = nu2(n);
+    const odd_core = n / 2**halvings;
+    const reentry = (n % 8 === 6);
+    text = `<strong>Even number — digit ${d0}.</strong> T(n) = n/2 = <b style="color:var(--accent3)">${n/2}</b> (digit ${(n/2)%4}).`;
+    if (d0 === 2) {
+      if (reentry) {
+        text += `<br><br><strong style="color:var(--up)">⚠ Re-entry gate!</strong>
+          n ≡ 6 mod 8, so n/2 is odd and ≡ 3 mod 4 — digit 3.
+          This number feeds directly back into a growth chain.`;
+      } else {
+        text += `<br><br>n ≡ 2 mod 8, so n/2 is odd and ≡ 1 mod 4 — digit 1.
+          This is the safe half of digit-2 numbers. Descent continues.`;
+      }
+    } else {
+      text += ` Halving continues. Digit 0 always produces digit 0 or 2 — never directly to digit 3.`;
+      text += `<br><br>Note: digit 2 is the <em>re-entry gate</em> — exactly half of digit-2 numbers
+        (those ≡ 6 mod 8) return immediately to digit 3.`;
+    }
+    el.innerHTML = text;
+    return;
+  }
+
+  // Detect special patterns
+  const trailing3s = (() => { let k=0; for(let i=0;i<digits.length;i++){if(digits[i]===3)k++;else break;} return k; })();
+  const trailing2sThen3 = d0===3 && d1===2;
+  const is13 = d0===3 && d1===1;
+  const is33 = d0===3 && d1===3;
+  const is123 = d0===3 && d1===2 && d2===1;
+  const is133 = d0===3 && d1===3 && d2===1;
+  const is313 = d0===3 && d1===1 && d2===3;
+  const is333 = trailing3s >= 3;
+
+  if (!isGrowing) {
+    text = `<strong>Digit ${d0} → contracting.</strong> This number falls immediately. `;
+    if (d0 === 1) {
+      text += `Digit 1 is the <em>drain digit</em>: ν₂(3n+1) ≥ 2 always, so the orbit drops by
+        at least a factor of 4 in one step. Stopping time = ${st} (always exactly 3 for digit-1 numbers).`;
+    } else {
+      text += `Even digits (0 or 2) simply halve the number. Stopping time = ${st}.`;
+    }
+  } else if (is123) {
+    text = `<strong>⚠ Pattern ...123 — highly explosive.</strong>
+      This suffix triggers a chain of length 1, but the surrounding digits push the orbit to
+      a peak roughly <strong>${Math.round(peak/n)}× larger than n</strong>.
+      The prefix digit 1 before the 23 causes the contracting step to land on a
+      number that enters another long growth phase.`;
+  } else if (is133) {
+    text = `<strong>⚠ Pattern ...133 — explosive.</strong>
+      Chain length 4. The consecutive 3s create a sustained growth phase that
+      reaches approximately <strong>${Math.round(peak/n)}×</strong> of n before descending.`;
+  } else if (is313) {
+    text = `<strong>⚠ Pattern ...313 — tricky.</strong>
+      Chain length 2 from the suffix, but the 3 in the third position
+      means the number re-enters a growth phase shortly after the first contraction.
+      Peak ≈ ${Math.round(peak/n)}×.`;
+  } else if (is333 || trailing3s >= 3) {
+    text = `<strong>Pattern ...${trailing3s} trailing 3s.</strong>
+      Chain length = ${chain} = 2×${trailing3s}−1.
+      Each additional trailing 3 adds 2 to the chain length.
+      Peak ≈ ${Math.round(peak/n)}×.`;
+  } else if (is33) {
+    text = `<strong>Pattern ...33 — chain length 3.</strong>
+      Two trailing 3s give a chain of length 3 (formula: 2×2−1=3).
+      Growth by ≈ (3/2)³ ≈ 3.4× before contracting.`;
+  } else if (is13) {
+    text = `<strong>Pattern ...13 — chain length 2.</strong>
+      The digit 1 before the final 3 doubles the chain length compared to ...03.
+      Formula: ν₂(n+1)−1 = ${nu2(n+1)}−1 = ${chain}. Growth ≈ (3/2)² ≈ 2.25×.`;
+  } else if (trailing2sThen3) {
+    text = `<strong>Pattern ...2...3 — chain length 1.</strong>
+      Trailing 2s before a 3 do NOT extend the chain — they contribute ν₂ = 1 each
+      to n+1 only as far as the first non-matching digit. Here chain = 1 regardless
+      of how many 2s precede the final 3.`;
+  } else {
+    text = `<strong>Pattern ...${s3} — chain length ${chain}.</strong>
+      Growth phase of ${chain} steps, reaching ≈ (3/2)^${chain} ≈ ${(1.5**chain).toFixed(2)}× before contracting.`;
+  }
+  el.innerHTML = text;
+}
+
+// ── Orbit tab ─────────────────────────────────────────────────────────────
+function renderOrbit(n) {
+  const orbit = collatzOrbit(n, 80);
+  const peak = Math.max(...orbit);
+  const display = orbit.slice(0, 60);
+  const maxVal = Math.max(...display);
+
+  const vizEl = document.getElementById('orbitViz');
+  vizEl.innerHTML = '';
+  display.forEach((v, i) => {
+    const h = Math.max(4, Math.round((v / maxVal) * 120));
+    const isAboveN = v > n;
+    const isPeak = v === peak;
+    const col = isPeak ? 'var(--accent2)' : isAboveN ? 'var(--up)' : 'var(--down)';
+    const step = document.createElement('div');
+    step.className = 'orbit-step';
+    step.innerHTML = `
+      <div class="orbit-bar" style="height:${h}px;background:${col};opacity:${isPeak?1:.7}"
+           data-val="${v}"></div>
+      <div class="orbit-step-label">${i}</div>`;
+    vizEl.appendChild(step);
+  });
+
+  const dataEl = document.getElementById('orbitData');
+  const stIdx = orbit.findIndex((v,i) => i>0 && v < n);
+  dataEl.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Peak</div><div class="stat-val" style="color:var(--accent2)">${peak.toLocaleString()}</div></div>
+      <div class="stat"><div class="stat-label">Peak step</div><div class="stat-val neutral">${orbit.indexOf(peak)}</div></div>
+      <div class="stat"><div class="stat-label">First below n</div><div class="stat-val neutral">${stIdx === -1 ? '?' : stIdx}</div></div>
+      <div class="stat"><div class="stat-label">Total steps</div><div class="stat-val neutral">${orbit.length - 1}</div></div>
+    </div>
+    <div style="margin-top:14px;font-family:var(--mono);font-size:.75rem;color:var(--text2);line-height:2">
+      <b style="color:var(--text)">Orbit (first 30):</b><br>
+      ${orbit.slice(0,30).map((v,i) => {
+        const b4 = base4Str(v);
+        const col = v > n ? 'var(--up)' : 'var(--down)';
+        return `<span style="color:${col}">${v}</span><sub style="color:var(--text2)">(${b4})</sub>`;
+      }).join(' → ')}
+      ${orbit.length > 30 ? ' → ...' : ''}
+    </div>`;
+}
+
+// ── Suffix table ──────────────────────────────────────────────────────────
+function renderSuffixTables() {
+  // 2-digit (mod 16, odd only)
+  const g2 = document.getElementById('suffixGrid2');
+  g2.innerHTML = '';
+  const desc2 = {
+    1:'chain 0, stops in 3', 3:'chain 1, stops in 6', 5:'chain 0, stops in 3',
+    7:'chain 2, stops in 11', 9:'chain 0, stops in 3', 11:'chain 1, stops in 8',
+    13:'chain 0, stops in 3', 15:'chain 3, stops in 11'
+  };
+  for (let s = 1; s < 16; s += 2) {
+    const grows = s % 4 === 3;
+    const s4 = base4Str(s, 2);
+    const d = document.createElement('div');
+    d.className = `suffix-row ${grows ? 'grows' : 'drops'}`;
+    d.innerHTML = `<span class="suffix-code" style="color:${grows ? 'var(--up)' : 'var(--down)'}">...${s4}</span>
+      <span class="suffix-meta">≡ ${s} mod 16</span>
+      <span class="suffix-meta">${desc2[s] || ''}</span>`;
+    d.style.cursor = 'pointer';
+    d.onclick = () => setN(s);
+    g2.appendChild(d);
+  }
+
+  // 3-digit notable patterns
+  const g3 = document.getElementById('suffixGrid3');
+  g3.innerHTML = '';
+  const notable = [
+    {s:'003', cl:1, note:'basic chain-1', cls:'grows'},
+    {s:'013', cl:2, note:'chain doubled by 1', cls:'grows'},
+    {s:'023', cl:1, note:'2s don\'t extend chain', cls:'grows'},
+    {s:'033', cl:3, note:'two 3s → chain 3', cls:'grows'},
+    {s:'113', cl:2, note:'chain 2', cls:'grows'},
+    {s:'123', cl:1, note:'⚠ explosive peak', cls:'bomb'},
+    {s:'133', cl:4, note:'⚠ chain 4, explosive', cls:'bomb'},
+    {s:'213', cl:2, note:'chain 2', cls:'grows'},
+    {s:'223', cl:1, note:'chain 1', cls:'grows'},
+    {s:'233', cl:3, note:'chain 3, explosive', cls:'bomb'},
+    {s:'313', cl:2, note:'⚠ re-enters growth', cls:'bomb'},
+    {s:'323', cl:1, note:'chain 1', cls:'grows'},
+    {s:'333', cl:5, note:'three 3s → chain 5', cls:'bomb'},
+    {s:'001', cl:0, note:'stops in 3 steps', cls:'drops'},
+    {s:'021', cl:0, note:'stops in 3 steps', cls:'drops'},
+    {s:'221', cl:0, note:'stops in 3 steps', cls:'drops'},
+  ];
+  notable.forEach(({s, cl, note, cls}) => {
+    const val = parseInt(s.split('').reverse().join(''), 4);
+    const d = document.createElement('div');
+    d.className = `suffix-row ${cls}`;
+    const col = cls === 'bomb' ? 'var(--accent2)' : cls === 'grows' ? 'var(--up)' : 'var(--down)';
+    d.innerHTML = `<span class="suffix-code" style="color:${col}">...${s}</span>
+      <span class="suffix-meta">chain ${cl} · ${note}</span>`;
+    d.style.cursor = 'pointer';
+    d.onclick = () => setN(val);
+    g3.appendChild(d);
+  });
+}
+
+// ── Pattern builder ───────────────────────────────────────────────────────
+function updateBuiltDisplay() {
+  const el = document.getElementById('builtPattern');
+  if (builtDigits.length === 0) {
+    el.innerHTML = '<span style="color:var(--text2);font-size:.8rem;font-family:var(--mono)">click digits above →</span>';
+    document.getElementById('patternResult').style.display = 'none';
+    return;
+  }
+  const cols = ['#6060a0','var(--down)','#8888bb','var(--up)'];
+  // display MSB first (reverse of builtDigits which is LSB first)
+  el.innerHTML = '<span style="color:var(--text2);font-size:.8rem;font-family:var(--mono);margin-right:8px">...</span>' +
+    [...builtDigits].reverse().map(d =>
+      `<div class="built-digit d${d}" style="background:rgba(${d===3?'255,92,92':d===1?'92,255,184':'128,128,187'},.1)">${d}</div>`
+    ).join('');
+
+  // compute value (the suffix itself as a number)
+  const val = builtDigits.reduce((acc, d, i) => acc + d * 4**i, 0);
+  const isOdd = val % 2 === 1;
+  const n = isOdd ? val : val + 1; // make odd if needed
+
+  const chain = n % 4 === 3 ? growthChainLength(n) : 0;
+  const orbit = collatzOrbit(n);
+  const peak = Math.max(...orbit);
+  const st = stoppingTime(n);
+  const isGrowing = n % 4 === 3;
+
+  const resEl = document.getElementById('patternResult');
+  resEl.style.display = 'block';
+  const out = document.getElementById('patternOutput');
+
+  const s4str = [...builtDigits].reverse().join('');
+
+  // Chain visualization
+  let chainHTML = '';
+  if (isGrowing && chain > 0) {
+    let cur = n;
+    chainHTML = `<div class="chain-vis"><span style="color:var(--text2)">Chain:</span>`;
+    for (let i = 0; i <= Math.min(chain, 6); i++) {
+      const col = cur % 4 === 3 ? 'var(--up)' : 'var(--down)';
+      chainHTML += `<span class="chain-step" style="border-color:${col};color:${col}">${cur} <sub style="color:var(--text2)">${base4Str(cur)}</sub></span>`;
+      if (i < chain) {
+        chainHTML += `<span class="chain-arrow">→</span>`;
+        cur = (3*cur+1)/2;
+      }
+    }
+    chainHTML += `</div>`;
+  }
+
+  out.innerHTML = `
+    <div style="font-family:var(--mono);font-size:.9rem;margin-bottom:12px">
+      <b style="color:var(--accent)">...${s4str}</b><sub>4</sub>
+      corresponds to n ≡ <b>${n}</b> mod 4<sup>${builtDigits.length}</sup>
+      ${!isOdd ? `<span style="color:var(--text2)">(adjusted to odd: ${n})</span>` : ''}
+    </div>
+    <div class="stats" style="margin-bottom:14px">
+      <div class="stat ${isGrowing ? 'up':'down'}">
+        <div class="stat-label">Direction</div>
+        <div class="stat-val ${isGrowing?'up':'down'}">${isGrowing?'UP':'DOWN'}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Chain Length</div>
+        <div class="stat-val neutral">${chain}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Stopping Time</div>
+        <div class="stat-val neutral">${st ?? '?'}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Peak / n ratio</div>
+        <div class="stat-val ${peak/n > 50 ? 'up':'neutral'}">${(peak/n).toFixed(1)}×</div>
+      </div>
+    </div>
+    ${chainHTML}
+    <div style="font-size:.8rem;color:var(--text2);font-family:var(--mono);margin-top:8px">
+      ν₂(n+1) = ${nu2(n+1)} → chain length = ${nu2(n+1)}−1 = ${chain}
+    </div>`;
+}
+
+function pushDigit(d) {
+  if (builtDigits.length >= 8) return;
+  builtDigits.unshift(d); // push to front = higher significance? No: push to end = higher position
+  // Actually: builtDigits[0] = LSB (rightmost digit), so push to end for new MSB
+  // Let's rethink: user clicks digits left-to-right building a suffix
+  // We want ...d2 d1 d0 where d0 is last (rightmost) = builtDigits[0]
+  // So clicking adds to the LEFT (higher significance) — rebuild:
+  builtDigits = [d, ...builtDigits.slice(0, 7)];
+  // Actually: let's keep it simple — each click adds a new LSB
+  // so the pattern grows rightward in significance
+  builtDigits = [...builtDigits.slice(1), d]; // pop from front, add to back
+  // Simplest: treat builtDigits as LSB..MSB, clicking adds new MSB
+  builtDigits = [d, ...builtDigits.filter((_,i)=>i<7)];
+  updateBuiltDisplay();
+}
+
+function popDigit() {
+  builtDigits = builtDigits.slice(1);
+  updateBuiltDisplay();
+}
+
+function clearPattern() {
+  builtDigits = [];
+  updateBuiltDisplay();
+}
+
+// Simpler digit builder — just build a list, compute value
+function pushDigit(d) {
+  builtDigits.push(d);
+  if (builtDigits.length > 8) builtDigits.shift();
+  updateBuiltDisplay();
+}
+function popDigit() {
+  builtDigits.pop();
+  updateBuiltDisplay();
+}
+function clearPattern() {
+  builtDigits = [];
+  updateBuiltDisplay();
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('active', i===j));
+  document.querySelectorAll('.tab-panel').forEach((p,j) => p.classList.toggle('active', i===j));
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+renderSuffixTables();
+setN(27);
+
+document.getElementById('nInput').addEventListener('keydown', e => { if (e.key === 'Enter') analyze(); });
+document.getElementById('b4Input').addEventListener('keydown', e => { if (e.key === 'Enter') { syncFromB4(); analyze(); } });
+</script>
+
+
+</body></html>

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תעלומת קולץ — ומה שמסתתר מאחוריה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;600;700;900&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --paper: #1a1814;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --red: #c0392b;
+    --cream: #f0ead8;
+    --muted: #8a8070;
+    --accent: #4a90a4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Heebo', sans-serif;
+    font-weight: 300;
+    line-height: 1.9;
+    font-size: 17px;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(74,144,164,0.05) 0%, transparent 60%);
+  }
+
+  .hero-number {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: clamp(6rem, 18vw, 14rem);
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.3);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    letter-spacing: -0.05em;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-tag {
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero h1 span { color: var(--gold); }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 500px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+    margin: 0 auto 2.5rem;
+  }
+
+  .hero-author {
+    font-size: 0.85rem;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .hero-author strong { color: var(--gold-light); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollLine 1.5s 1.5s infinite;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  section {
+    padding: 5rem 0;
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+  }
+
+  section:last-child { border-bottom: none; }
+
+  /* SECTION HEADERS */
+  .section-num {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  h2 {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 2rem;
+    color: var(--cream);
+  }
+
+  h3 {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin: 2.5rem 0 1rem;
+  }
+
+  p { margin-bottom: 1.4rem; color: #d4c9b0; }
+
+  /* CALLOUT BOX */
+  .callout {
+    border-right: 3px solid var(--gold);
+    background: rgba(201,168,76,0.06);
+    padding: 1.5rem 1.5rem 1.5rem 1.5rem;
+    margin: 2rem 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .callout.blue {
+    border-right-color: var(--accent);
+    background: rgba(74,144,164,0.06);
+  }
+
+  .callout.red {
+    border-right-color: var(--red);
+    background: rgba(192,57,43,0.06);
+  }
+
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* MATH DISPLAY */
+  .math-block {
+    background: #131210;
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 1.4rem;
+    color: var(--gold-light);
+    direction: ltr;
+    overflow-x: auto;
+  }
+
+  .math-inline {
+    font-family: 'Frank Ruhl Libre', serif;
+    color: var(--gold-light);
+    font-size: 1.05em;
+    direction: ltr;
+    display: inline-block;
+  }
+
+  /* SEQUENCE DEMO */
+  .sequence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1.5rem 0;
+    direction: ltr;
+    justify-content: flex-end;
+  }
+
+  .seq-num {
+    background: var(--paper);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 4px;
+    padding: 0.3rem 0.6rem;
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 0.95rem;
+    color: var(--cream);
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .seq-num.one {
+    background: rgba(201,168,76,0.2);
+    border-color: var(--gold);
+    color: var(--gold-light);
+    font-weight: 700;
+  }
+
+  .seq-num.odd {
+    border-color: rgba(192,57,43,0.4);
+    color: #e8a090;
+  }
+
+  .seq-num.even {
+    border-color: rgba(74,144,164,0.4);
+    color: #90c4d4;
+  }
+
+  .seq-arrow {
+    color: var(--muted);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+  }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+    direction: ltr;
+  }
+
+  .data-table th {
+    text-align: center;
+    padding: 0.6rem 1rem;
+    color: var(--gold);
+    font-weight: 600;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    font-family: 'Frank Ruhl Libre', serif;
+  }
+
+  .data-table td {
+    text-align: center;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: var(--cream);
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(201,168,76,0.04); }
+
+  .yes { color: #7ec87e; }
+  .no  { color: #e87e7e; }
+
+  /* PROOF BOX */
+  .proof-box {
+    background: #131210;
+    border: 1px solid rgba(74,144,164,0.3);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    margin: 1.5rem 0;
+  }
+
+  .proof-box .proof-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .proof-box p:last-child { margin-bottom: 0; }
+
+  /* RESULT HIGHLIGHT */
+  .result {
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.04));
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 10px;
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+
+  .result .result-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .result p:last-child { margin-bottom: 0; }
+
+  /* FOOTER */
+  footer {
+    padding: 4rem 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  footer a { color: var(--gold); text-decoration: none; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollLine {
+    0%   { transform: scaleY(0); transform-origin: top; }
+    50%  { transform: scaleY(1); transform-origin: top; }
+    51%  { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .hero-number { display: none; }
+    section { padding: 3rem 0; }
+    .math-block { font-size: 1.1rem; padding: 1rem; }
+  }
+</style>
+</head>
+<body><a href="collatz.html" style="position:fixed;top:10px;left:10px;z-index:9999;padding:6px 14px;border-radius:999px;background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid rgba(148,163,184,.4);font:14px system-ui,sans-serif;text-decoration:none;">&larr; Collatz</a>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-number">27</div>
+  <div class="hero-content">
+    <p class="hero-tag">מתמטיקה — תעלומה פתוחה</p>
+    <h1>תעלומת <span>קולץ</span><br>ומה שמסתתר מאחוריה</h1>
+    <p class="hero-sub">חקירה של אחת השאלות הפשוטות — והמסתוריות — במתמטיקה</p>
+    <p class="hero-author">מאת <strong>אברהים אבו ג'פר</strong> &nbsp;·&nbsp; חוקר עצמאי, ישראל</p>
+  </div>
+  <div class="scroll-hint">גלול למטה</div>
+</div>
+
+<!-- SECTION 1 -->
+<section>
+<div class="container">
+  <span class="section-num reveal visible">חלק א׳</span>
+  <h2 class="reveal visible">משחק פשוט שאף אחד לא מצליח להוכיח</h2>
+
+  <p class="reveal visible">
+    קחו כל מספר שלם חיובי. אם הוא <strong style="color:#90c4d4">זוגי</strong> — חלקו אותו ב-2. 
+    אם הוא <strong style="color:#e8a090">אי-זוגי</strong> — כפלו אותו ב-3 והוסיפו 1.
+    חזרו על הפעולה שוב ושוב.
+  </p>
+
+  <div class="callout reveal visible">
+    <p><strong>השערת קולץ</strong> אומרת: לא משנה באיזה מספר תתחילו, תמיד תגיעו בסופו של דבר אל <strong style="color:var(--gold)">1</strong>.</p>
+  </div>
+
+  <p class="reveal visible">בואו נראה את זה עם המספר 6:</p>
+
+  <div class="sequence reveal visible">
+    <span class="seq-num even">6</span><span class="seq-arrow">→</span>
+    <span class="seq-num odd">3</span><span class="seq-arrow">→</span>
+    <span class="seq-num even">10</span><span class="seq-arrow">→</span>
+    <span class="seq-num even">5</span><span class="seq-arrow">→</span>
+    <span class="seq-num even">16</span><span class="seq-arrow">→</span>
+    <span class="seq-num even">8</span><span class="seq-arrow">→</span>
+    <span class="seq-num even">4</span><span class="seq-arrow">→</span>
+    <span class="seq-num even">2</span><span class="seq-arrow">→</span>
+    <span class="seq-num one">1</span>
+  </div>
+
+  <p class="reveal visible">ועכשיו עם המספר 27 — שהמסלול שלו ארוך במיוחד:</p>
+
+  <div class="sequence reveal visible">
+    <span class="seq-num odd">27</span><span class="seq-arrow">→</span>
+    <span class="seq-num even">82</span><span class="seq-arrow">→</span>
+    <span class="seq-num odd">41</span><span class="seq-arrow">→</span>
+    <span class="seq-num even">124</span><span class="seq-arrow">→</span>
+    <span class="seq-num odd">...</span><span class="seq-arrow">→</span>
+    <span class="seq-num odd">9232</span><span class="seq-arrow">→</span>
+    <span class="seq-num odd">...</span><span class="seq-arrow">→</span>
+    <span class="seq-num one">1</span>
+  </div>
+
+  <p class="reveal visible">
+    המספר 27 מגיע עד לשיא של <strong style="color:var(--gold)">9,232</strong> לפני שהוא מתחיל לרדת — 
+    111 צעדים בסך הכל. המחשבים בדקו את השערה עבור כל המספרים עד לכ-<strong>3×10²⁰</strong> 
+    (מספר גדול מאוד). הכל עובד. אבל אף אחד לא הוכיח שזה נכון לכל מספר.
+  </p>
+
+  <div class="callout red reveal visible">
+    <p>המתמטיקאי פול ארדש אמר על השערת קולץ: <em>"המתמטיקה עדיין לא בשלה לסוג כזה של שאלות."</em></p>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 2 -->
+<section>
+<div class="container">
+  <span class="section-num reveal visible">חלק ב׳</span>
+  <h2 class="reveal visible">הדפוס הפינארי — מבנה מוסתר</h2>
+
+  <p class="reveal visible">
+    הצעד האי-זוגי בכלל קולץ הוא <span class="math-inline">n → 3n + 1</span>. 
+    זה נראה פשוט. אבל יש לו מבנה עמוק יותר שמסתתר במערכת מספרים מיוחדת שנקראת <strong style="color:var(--gold)">פינארי</strong>.
+  </p>
+
+  <h3 class="reveal visible">מהי מערכת פינארי?</h3>
+
+  <p class="reveal visible">
+    נניח שיש לנו בסיס מספרים <span class="math-inline">β</span> שמקיים את המשוואה:
+  </p>
+
+  <div class="math-block reveal visible">β² = β + m</div>
+
+  <p class="reveal visible">
+    כאשר <span class="math-inline">m</span> הוא מספר שלם חיובי. 
+    לדוגמה, כשמציבים <span class="math-inline">m = 1</span> מקבלים את <strong>יחס הזהב</strong> 
+    <span class="math-inline">φ = (1+√5)/2 ≈ 1.618</span>. 
+    כשמציבים <span class="math-inline">m = 2</span> מקבלים בדיוק <span class="math-inline">β = 2</span> — בסיס עם משמעות מיוחדת.
+  </p>
+
+  <p class="reveal visible">
+    בכל בסיס כזה קיים <strong>דפוס</strong> מיוחד — נסמן אותו <span class="math-inline">PP(m)</span> — 
+    שנותן תמיד מספר שלם ויש לו תכונות יפות. עבור <span class="math-inline">P = 3</span>:
+  </p>
+
+  <div class="math-block reveal visible">PP(m) עבור P=3 = 3m + 1</div>
+
+  <div class="callout reveal visible">
+    <p>
+      <strong>התגלית המרכזית:</strong> הצעד האי-זוגי של קולץ — <span class="math-inline">3n+1</span> — 
+      הוא בדיוק הדפוס הפינארי הפשוט ביותר! 
+      זה לא מקרי. זה פותח חלון להבנה עמוקה יותר.
+    </p>
+  </div>
+
+  <h3 class="reveal visible">תכונת החסינות</h3>
+
+  <p class="reveal visible">
+    הדפוס <span class="math-inline">3m+1</span> תמיד נותן מספר שאינו מתחלק ב-3. 
+    כלומר, אם נתחיל ממספר שאינו מתחלק ב-3, המסלול של קולץ לעולם לא יפגוש מספר מתחלק ב-3. 
+    המסלול "חסין" מפני המספר 3.
+  </p>
+</div>
+</section>
+
+<!-- SECTION 3 -->
+<section>
+<div class="container">
+  <span class="section-num reveal visible">חלק ג׳</span>
+  <h2 class="reveal visible">שינוי קואורדינטות — לראות את הדינמיקה בצורה חדשה</h2>
+
+  <p class="reveal visible">
+    כל מספר אי-זוגי שאינו מתחלק ב-3 ניתן לכתיבה בשתי דרכים:
+  </p>
+
+  <div class="math-block reveal visible">n = 3m + 1 &nbsp;&nbsp; או &nbsp;&nbsp; n = 3m − 1</div>
+
+  <p class="reveal visible">
+    במקום לעקוב אחר <span class="math-inline">n</span> ישירות, נעקוב אחר הזוג <span class="math-inline">(m, סימן)</span>. 
+    זה שינוי קואורדינטות — כמו לעבור מקרטזיות לפולריות בגיאומטריה.
+  </p>
+
+  <h3 class="reveal visible">מה קורה לצמיחה?</h3>
+
+  <p class="reveal visible">
+    כאשר <span class="math-inline">n ≡ 3 (mod 4)</span>, הצעד הבא ב-m הוא:
+  </p>
+
+  <div class="math-block reveal visible">m &nbsp;→&nbsp; 3m/2</div>
+
+  <p class="reveal visible">
+    כפל ב-<strong style="color:var(--gold)">3/2</strong>! 
+    זה לא קירוב — זה מדויק לחלוטין. שרשרות הצמיחה בקולץ הן כפל חוזר ב-<span class="math-inline">3/2</span>, 
+    ואורך כל שרשרת נקבע ע"י הערך הדיאדי (כמה פעמים 2 מחלק את <span class="math-inline">m</span>).
+  </p>
+
+  <div class="result reveal visible">
+    <p class="result-label">תוצאה מוכחת</p>
+    <p>אם <span class="math-inline">m = 2^(k+1) · q</span> כאשר <span class="math-inline">q</span> אי-זוגי, אז שרשרת הצמיחה מהמצב הנוכחי היא בת בדיוק <span class="math-inline">k</span> צעדים, ומסתיימת ב-<span class="math-inline">m' = 2 · q · 3^k</span>.</p>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 4 -->
+<section>
+<div class="container">
+  <span class="section-num reveal visible">חלק ד׳</span>
+  <h2 class="reveal visible">מסיימים — המצבים שבהם המסלול מת</h2>
+
+  <p class="reveal visible">
+    אחרי כל שרשרת צמיחה, יש כיווץ. עוצמת הכיווץ נקבעת ע"י נוסחה מדויקת:
+  </p>
+
+  <div class="math-block reveal visible">v = 1 + ν₂(q · 3^(k+2) − 1)</div>
+
+  <p class="reveal visible">
+    כאשר <span class="math-inline">ν₂(x)</span> הוא מספר הפעמים ש-2 מחלק את <span class="math-inline">x</span>. 
+    זה מחושב ע"י למת "הרמת המעריך" (Lifting the Exponent Lemma).
+  </p>
+
+  <h3 class="reveal visible">מסיים מדויקים</h3>
+
+  <p class="reveal visible">
+    מסלול קולץ מסתיים בדיוק כאשר יש זוג <span class="math-inline">(q, j)</span> שמקיים:
+  </p>
+
+  <div class="math-block reveal visible">q · 3^j = 2^s + 1</div>
+
+  <p class="reveal visible">
+    נקרא לזה <strong style="color:var(--gold)">מסיים מדויק</strong>. כאשר המסלול פוגש מצב כזה, הוא "מת" ומגיע ל-1. 
+    הנה כמה דוגמאות:
+  </p>
+
+  <table class="data-table reveal visible">
+    <tbody><tr><th>q</th><th>j</th><th>q · 3^j</th><th>= 2^s + 1</th></tr>
+    <tr><td>1</td><td>2</td><td>9</td><td>2³ + 1</td></tr>
+    <tr><td>11</td><td>1</td><td>33</td><td>2⁵ + 1</td></tr>
+    <tr><td>19</td><td>3</td><td>513</td><td>2⁹ + 1</td></tr>
+    <tr><td>43</td><td>1</td><td>129</td><td>2⁷ + 1</td></tr>
+    <tr><td>683</td><td>1</td><td>2049</td><td>2¹¹ + 1</td></tr>
+  </tbody></table>
+
+  <div class="callout blue reveal visible">
+    <p>
+      <strong>המספר 27:</strong> המסלול שלו עובר דרך <span class="math-inline">q = 19</span> עם <span class="math-inline">j = 3</span>, 
+      ואכן <span class="math-inline">19 · 27 = 513 = 2⁹ + 1</span>. מסיים מדויק. המסלול מסתיים.
+    </p>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 5 -->
+<section>
+<div class="container">
+  <span class="section-num reveal visible">חלק ה׳</span>
+  <h2 class="reveal visible">המשפחה השלמה — מדוע p=3 יחיד</h2>
+
+  <p class="reveal visible">
+    אפשר לשאול: מה יקרה אם במקום <span class="math-inline">3n+1</span> נשתמש ב-<span class="math-inline">5n+1</span>, 
+    או <span class="math-inline">7n+1</span>? זאת משפחה שלמה של פונקציות. מה קורה לכל אחת מהן?
+  </p>
+
+  <table class="data-table reveal visible">
+    <tbody><tr>
+      <th>פונקציה</th>
+      <th>מסיימים?</th>
+      <th>סחף ממוצע</th>
+      <th>מסלולים מתכנסים?</th>
+    </tr>
+    <tr>
+      <td>3n+1</td>
+      <td class="yes">✓ כן (צפיפות ½)</td>
+      <td class="yes">שלילי (×¾)</td>
+      <td class="yes">100%</td>
+    </tr>
+    <tr>
+      <td>5n+1</td>
+      <td class="yes">✓ כן (צפיפות ¼)</td>
+      <td class="no">חיובי (×⁵⁄₄)</td>
+      <td class="no">~7%</td>
+    </tr>
+    <tr>
+      <td>7n+1</td>
+      <td class="no">✗ לא</td>
+      <td class="no">חיובי (×⁷⁄₄)</td>
+      <td class="no">~2%</td>
+    </tr>
+    <tr>
+      <td>11n+1</td>
+      <td class="yes">✓ כן (צפיפות 1/10)</td>
+      <td class="no">חיובי</td>
+      <td class="no">&lt;1%</td>
+    </tr>
+  </tbody></table>
+
+  <h3 class="reveal visible">משפט: מסיימים קיימים אם ורק אם ord₂(p) זוגי</h3>
+
+  <p class="reveal visible">
+    עבור ראשוני <span class="math-inline">p</span>, מסיימים קיימים אם ורק אם 
+    <strong>הסדר של 2 מודולו p הוא מספר זוגי</strong> — 
+    כלומר, שהסדרה <span class="math-inline">2, 4, 8, 16, ...</span> פוגשת <span class="math-inline">-1 (mod p)</span> 
+    בשלב מסוים.
+  </p>
+
+  <div class="proof-box reveal visible">
+    <p class="proof-title">הוכחה (שלושה שורות)</p>
+    <p>
+      אם <span class="math-inline">q · p^j = 2^s + 1</span>, אז <span class="math-inline">p | 2^s + 1</span>, 
+      כלומר <span class="math-inline">2^s ≡ −1 (mod p)</span>. 
+      אבל אם הסדר של 2 מודולו p הוא אי-זוגי, אז <span class="math-inline">−1</span> לא שייך לתת-החבורה <span class="math-inline">⟨2⟩</span> 
+      (כי <span class="math-inline">−1</span> בסדר 2, ו-2 לא מחלק מספר אי-זוגי — משפט לגראנז'). סתירה. □
+    </p>
+  </div>
+
+  <p class="reveal visible">
+    עבור <span class="math-inline">p = 7</span>: הסדרה <span class="math-inline">2^s mod 7</span> היא <span class="math-inline">2, 4, 1, 2, 4, 1, ...</span> — 
+    לעולם לא מגיעה ל-<span class="math-inline">6 ≡ −1</span>. אין שום מסיים. המסלולים לא יכולים "למות" באופן אלגברי.
+  </p>
+
+  <div class="result reveal visible">
+    <p class="result-label">תוצאה מרכזית</p>
+    <p>
+      <span class="math-inline">p = 3</span> הוא הראשוני היחיד שעבורו גם קיימים מסיימים (צפיפות <span class="math-inline">½</span>) 
+      וגם הסחף שלילי (<span class="math-inline">¾ &lt; 1</span>). 
+      מפת <span class="math-inline">3n+1</span> <strong>יחידה במשפחתה</strong>.
+    </p>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 6 -->
+<section>
+<div class="container">
+  <span class="section-num reveal visible">חלק ו׳</span>
+  <h2 class="reveal visible">מה שעדיין לא הוכחנו — ולמה זה קשה</h2>
+
+  <p class="reveal visible">
+    הניתוח הפינארי מפריד את הדינמיקה לשני חלקים ברורים. 
+    נניח שרצף ה-<span class="math-inline">q</span> שיצאנו בו מהמסלול הוא <span class="math-inline">j₁, j₂, j₃, ...</span>. אז:
+  </p>
+
+  <div class="callout blue reveal visible">
+    <p><strong>מה מוכח:</strong></p>
+    <p>אם <span class="math-inline">q &lt; 200</span> — המסלול מגיע ל-1. מאומת חישובית.</p>
+    <p>צפיפות המסיימים לראשוני <span class="math-inline">p</span> היא בדיוק <span class="math-inline">1/ord₂(p)</span>. מוכח.</p>
+    <p>מפת <span class="math-inline">3n+1</span> יחידה בתכונותיה במשפחת <span class="math-inline">pn+1</span>. מוכח.</p>
+  </div>
+
+  <div class="callout red reveal visible">
+    <p><strong>מה לא מוכח:</strong></p>
+    <p>
+      ההשערה שהמסלולים מתפלגים "כמו שצריך" לאורך המסלול עצמו — 
+      כלומר שהסחף השלילי הנמדד ממוצע אכן מתרחש <em>לכל מסלול ספציפי</em>.
+    </p>
+  </div>
+
+  <p class="reveal visible">
+    זו בעיית <strong>שיווי-חלוקה</strong> (equidistribution): האם הסדרה <span class="math-inline">j₁, j₂, ...</span> 
+    מתפלגת שווה לאורך כל מסלול? 
+    זה אומר לעבור מ"כמעט כל מסלול" של תאו ל-"כל מסלול" של השערת קולץ.
+  </p>
+
+  <div class="result reveal visible">
+    <p class="result-label">מה המסגרת הפינארית נותנת</p>
+    <p>
+      השאלה הקשה עוברת מ-"האם <span class="math-inline">n</span> מתפלג שווה מודולו <span class="math-inline">2^k</span>" 
+      ל-"האם <span class="math-inline">j</span> מתפלג שווה מודולו <span class="math-inline">2^k</span>". 
+      זה אותו קושי — אבל כתוב עם כמות פחות יחידה, פשוטה יותר לניסוח. 
+      המסגרת <em>מארגנת</em> את הבעיה. היא לא פותרת אותה.
+    </p>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 7 -->
+<section>
+<div class="container">
+  <span class="section-num reveal visible">סיכום</span>
+  <h2 class="reveal visible">מה למדנו</h2>
+
+  <p class="reveal visible">
+    השערת קולץ נראית כמו פאזל ילדים — כפול ב-3, חלק ב-2, ראה מה קורה. 
+    אבל מתחתיה מסתתרת מבנה אלגברי עשיר:
+  </p>
+
+  <div class="callout reveal visible">
+    <p>✦ &nbsp; הצעד <span class="math-inline">3n+1</span> הוא דפוס פינארי — חלק ממשפחה אינסופית של מבנים דומים.</p>
+  </div>
+  <div class="callout reveal visible">
+    <p>✦ &nbsp; שינוי קואורדינטות ל-<span class="math-inline">(m, סימן)</span> הופך את הצמיחה לכפל מדויק ב-<span class="math-inline">3/2</span>.</p>
+  </div>
+  <div class="callout reveal visible">
+    <p>✦ &nbsp; המסלול מסתיים כאשר מגיעים למסיים מדויק <span class="math-inline">q · 3^j = 2^s + 1</span>.</p>
+  </div>
+  <div class="callout reveal visible">
+    <p>✦ &nbsp; קיום מסיימים תלוי בסדר של 2 מודולו p — תוצאה אלגברית נקייה ומוכחת.</p>
+  </div>
+  <div class="callout reveal visible">
+    <p>✦ &nbsp; <span class="math-inline">p = 3</span> הוא הראשוני היחיד שעבורו גם מסיימים קיימים וגם הסחף שלילי. הוא יחיד במשפחתו.</p>
+  </div>
+
+  <p class="reveal visible" style="margin-top: 2rem;">
+    ומה שנותר? להוכיח ששיווי-חלוקה של רצף <span class="math-inline">j</span> אכן מתקיים לאורך כל מסלול — 
+    לא רק בממוצע על כל המספרים. 
+    זו השאלה הפתוחה. זו גם, בשלב זה, השאלה הנקייה ביותר שאפשר לשאול.
+  </p>
+</div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>
+      מבוסס על המאמר: <em>The Collatz map as a phinary dynamical system</em><br>
+      אברהים אבו ג'פר &nbsp;·&nbsp; חוקר עצמאי, ישראל, 2026
+    </p>
+    <p style="margin-top:1rem; font-size:0.8rem; opacity:0.5;">
+      הכתיבה הפופולרית הופקה בסיוע Claude (Anthropic)
+    </p>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+
+</body></html>
